@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KINETIC — Infinite Gallery Portfolio</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts: Inter, Instrument Serif, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Instrument Serif', 'Georgia', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        canvas: {
+                            light: '#F6F6F4',
+                            dark: '#0A0A0B',
+                        },
+                        surface: {
+                            light: '#FFFFFF',
+                            dark: '#141416',
+                        },
+                        card: {
+                            light: '#EFEFEA',
+                            dark: '#18181B',
+                        }
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(14px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Floating translucent frosted-glass top taskbar */
+        .frosted-bar {
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.12);
+        }
+
+        html.dark .frosted-bar {
+            background: rgba(18, 18, 21, 0.70);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.55);
+        }
+
+        .canvas-grid-bg {
+            background-image: radial-gradient(rgba(120, 120, 130, 0.24) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        .grab-cursor {
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .grab-cursor.grabbing {
+            cursor: grabbing;
+        }
+
+        .gallery-card img {
+            transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gallery-card:hover img {
+            transform: scale(1.04);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-canvas-light dark:bg-canvas-dark text-neutral-900 dark:text-neutral-100 transition-colors duration-300">
+
+    <!-- ============================================================ -->
+    <!-- FLOATING TRANSLUCENT FROSTED-GLASS TOP TASKBAR               -->
+    <!-- ============================================================ -->
+    <header class="fixed top-3 sm:top-4 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none">
+        <div class="frosted-bar pointer-events-auto max-w-[1440px] mx-auto rounded-2xl lg:rounded-full px-3.5 sm:px-5 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+
+            <!-- Brand Title & Mark -->
+            <a id="brand-reset" href="#top" class="flex items-center gap-2.5 shrink-0 group focus:outline-none">
+                <span id="brand-mark-dot" class="w-2.5 h-2.5 rounded-full bg-neutral-900 dark:bg-white transition-transform duration-300 group-hover:scale-125"></span>
+                <span id="brand-title-text" class="font-mono text-xs sm:text-sm font-semibold tracking-[0.22em] uppercase">KINETIC</span>
+            </a>
+
+            <!-- Mode Toggle: Drag Canvas vs. Masonry Scroll -->
+            <div class="flex items-center p-0.5 rounded-full bg-black/5 dark:bg-white/10 border border-black/5 dark:border-white/10 shrink-0" role="group" aria-label="Exploration mode">
+                <button id="mode-canvas" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white shadow-sm">
+                    <i data-lucide="move" class="w-3.5 h-3.5"></i>
+                    <span>Canvas</span>
+                </button>
+                <button id="mode-masonry" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                    <span>Masonry</span>
+                </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <nav id="filter-container" aria-label="Project categories" class="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></nav>
+
+            <!-- Studio, About, Contact & Theme Toggle -->
+            <div class="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="btn-studio" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity flex items-center gap-1.5">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span>Studio</span>
+                </button>
+                <button id="btn-about" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    About
+                </button>
+                <button id="btn-contact" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    Contact
+                </button>
+                <button id="theme-toggle" type="button" aria-label="Toggle color theme" class="p-2 rounded-full text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- MODE 1 (DEFAULT): FULL-VIEWPORT 100VW X 100VH DRAG CANVAS    -->
+    <!-- ============================================================ -->
+    <section id="canvas-section" class="fixed inset-0 w-screen h-screen overflow-hidden canvas-grid-bg grab-cursor" aria-label="Infinite Drag Canvas">
+        <div id="canvas-world" class="relative will-change-transform"></div>
+
+        <!-- Subtle Bottom Canvas Hint & Recenter Pill -->
+        <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-4 w-full max-w-max">
+            <div class="frosted-bar pointer-events-auto rounded-full px-4 py-2 flex items-center gap-3 text-[11px] font-mono text-neutral-600 dark:text-neutral-300">
+                <span class="hidden sm:inline">Drag or scroll in any direction · Click any cover to open</span>
+                <span class="sm:hidden">Drag to explore · Tap cover</span>
+                <button id="canvas-center-btn" type="button" class="px-2.5 py-1 rounded-full bg-black/10 dark:bg-white/10 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 transition-colors font-medium">
+                    Center
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MODE 2: LOOPING INFINITE MASONRY SCROLL                     -->
+    <!-- ============================================================ -->
+    <main id="masonry-section" class="hidden min-h-screen w-full pt-28 sm:pt-24 pb-24 px-4 sm:px-8 max-w-[1600px] mx-auto">
+        <div class="mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-5">
+            <div>
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400 mb-1.5">Selected Works</p>
+                <h1 class="font-serif text-3xl sm:text-5xl tracking-tight leading-none">Visual &amp; Spatial Archive</h1>
+            </div>
+            <p class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                <span id="masonry-count">20</span> works · looping stream
+            </p>
+        </div>
+
+        <div id="masonry-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-start"></div>
+
+        <div id="empty-state" class="hidden text-center py-24 px-4">
+            <p class="font-serif text-2xl mb-2">No works match this filter.</p>
+            <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-6">Try switching categories or restoring the default archive.</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button type="button" onclick="resetFilterToAll()" class="px-5 py-2.5 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-85 transition-opacity">
+                    Show All Works
+                </button>
+                <button id="btn-restore-defaults" type="button" class="px-5 py-2.5 rounded-full border border-black/15 dark:border-white/15 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    Load 20 Default Works
+                </button>
+            </div>
+        </div>
+
+        <div id="scroll-sentinel" class="py-12 flex items-center justify-center font-mono text-xs text-neutral-400">
+            <span class="inline-flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-neutral-400 animate-ping"></span>
+                <span>Loading more works...</span>
+            </span>
+        </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- PROJECT DETAIL LIGHTBOX MODAL                                -->
+    <!-- ============================================================ -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md opacity-0 transition-opacity duration-250" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div id="project-modal-panel" class="relative w-full max-w-6xl max-h-[92vh] rounded-2xl bg-surface-light dark:bg-surface-dark border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col lg:flex-row transform scale-95 transition-transform duration-250">
+
+            <button id="modal-close" type="button" aria-label="Close project modal" class="absolute top-3.5 right-3.5 z-20 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Left / Top: Multi-Image Stage & Thumbnail Strip -->
+            <div class="lg:w-[64%] bg-neutral-950 flex flex-col justify-between p-4 sm:p-6 select-none min-h-[300px] sm:min-h-[420px]">
+                <div class="relative flex-1 flex items-center justify-center overflow-hidden rounded-xl bg-black/40">
+                    <img id="modal-main-img" src="" alt="" class="max-h-[52vh] lg:max-h-[64vh] w-auto max-w-full object-contain rounded-lg transition-opacity duration-200" />
+
+                    <button id="modal-img-prev" type="button" aria-label="Previous image in project" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md transition-colors">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <button id="modal-img-next" type="button" aria-label="Next image in project" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/60 hover:bg-black/85 text-white backdrop-blur-md transition-colors">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+
+                    <div id="modal-img-counter" class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white font-mono text-[11px] backdrop-blur-md">
+                        1 / 1
+                    </div>
+                </div>
+
+                <!-- Thumbnail Strip -->
+                <div id="modal-thumbs" class="mt-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+            </div>
+
+            <!-- Right / Bottom: Project Metadata & Project Navigation -->
+            <div class="lg:w-[36%] p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+                <div>
+                    <div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-widest text-neutral-400 mb-3">
+                        <span id="modal-category">Category</span>
+                        <span>·</span>
+                        <span id="modal-year">Year</span>
+                    </div>
+
+                    <h2 id="modal-title" class="font-serif text-3xl sm:text-4xl leading-tight mb-4">Project Title</h2>
+
+                    <p id="modal-description" class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 mb-6"></p>
+
+                    <dl class="space-y-2.5 border-t border-black/10 dark:border-white/10 pt-4 text-xs">
+                        <div id="modal-client-row" class="flex items-center justify-between gap-4">
+                            <dt class="font-mono uppercase tracking-wider text-neutral-400">Client</dt>
+                            <dd id="modal-client" class="font-medium text-right"></dd>
+                        </div>
+                        <div id="modal-role-row" class="flex items-center justify-between gap-4">
+                            <dt class="font-mono uppercase tracking-wider text-neutral-400">Role</dt>
+                            <dd id="modal-role" class="font-medium text-right"></dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-black/10 dark:border-white/10 flex items-center justify-between gap-3">
+                    <button id="modal-prev-project" type="button" class="px-3.5 py-2 rounded-full border border-black/15 dark:border-white/15 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                        ← Prev Project
+                    </button>
+                    <span id="modal-project-counter" class="font-mono text-[11px] text-neutral-400">01 / 20</span>
+                    <button id="modal-next-project" type="button" class="px-3.5 py-2 rounded-full border border-black/15 dark:border-white/15 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                        Next Project →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STUDIO DRAWER (PROJECTS + TASKBAR & INFO TAB)                -->
+    <!-- ============================================================ -->
+    <div id="studio-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/55 backdrop-blur-sm opacity-0 transition-opacity duration-250" role="dialog" aria-modal="true" aria-label="Portfolio Studio">
+        <div id="studio-panel" class="w-full max-w-xl h-full bg-surface-light dark:bg-surface-dark border-l border-black/10 dark:border-white/10 flex flex-col overflow-hidden transform translate-x-full transition-transform duration-300">
+
+            <div class="px-6 py-4 border-b border-black/10 dark:border-white/10 flex items-center justify-between shrink-0">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-widest text-neutral-400">Portfolio Manager</span>
+                    <h2 id="studio-heading" class="font-serif text-2xl leading-tight">KINETIC Studio</h2>
+                </div>
+                <button id="studio-close" type="button" aria-label="Close Studio" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Studio Tab Bar -->
+            <div id="studio-tab-bar" class="px-6 py-2.5 border-b border-black/10 dark:border-white/10 flex items-center gap-2 bg-black/[0.02] dark:bg-white/[0.02] shrink-0">
+                <button id="studio-tab-projects" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
+                    <span>Projects</span>
+                </button>
+                <button id="studio-tab-taskbar-info" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="panel-top" class="w-3.5 h-3.5"></i>
+                    <span>Taskbar &amp; Info</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: Projects List View -->
+            <div id="studio-list-view" class="flex-1 flex flex-col overflow-hidden">
+                <div class="px-6 py-3.5 border-b border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-black/[0.02] dark:bg-white/[0.02]">
+                    <button id="studio-new-btn" type="button" class="px-4 py-2 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-85 transition-opacity flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Add Project</span>
+                    </button>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button id="studio-import-btn" type="button" class="px-3 py-1.5 rounded-full border border-black/15 dark:border-white/15 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                            Import JSON
+                        </button>
+                        <input type="file" id="studio-import-file" accept="application/json,.json" class="hidden" />
+                        <button id="studio-export-btn" type="button" class="px-3 py-1.5 rounded-full border border-black/15 dark:border-white/15 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                            Export JSON
+                        </button>
+                        <button id="studio-reset-btn" type="button" class="px-3 py-1.5 rounded-full border border-red-500/35 text-red-600 dark:text-red-400 text-xs font-medium hover:bg-red-500 hover:text-white transition-colors">
+                            Reset Defaults
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Add Category Bar -->
+                <div class="px-6 py-3 border-b border-black/10 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.01] shrink-0">
+                    <label for="new-category-input" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1.5">Quick Add Category</label>
+                    <div class="flex items-center gap-2">
+                        <input id="new-category-input" type="text" placeholder="Create new category (e.g. Sculpture)" class="flex-1 px-3 py-1.5 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                        <button id="add-category-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 text-xs font-medium transition-colors">
+                            Add
+                        </button>
+                    </div>
+                </div>
+
+                <div id="studio-list" class="flex-1 overflow-y-auto p-6 space-y-3"></div>
+            </div>
+
+            <!-- Tab 2: Taskbar & Info Visual Editor -->
+            <div id="studio-taskbar-info-view" class="hidden flex-1 flex flex-col overflow-hidden">
+                <div class="flex-1 overflow-y-auto p-6 space-y-7">
+
+                    <!-- Brand Identity -->
+                    <section class="space-y-3 pb-6 border-b border-black/10 dark:border-white/10">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Brand Identity</h3>
+                            <span class="font-mono text-[10px] text-neutral-400">Taskbar</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="cfg-brand-title" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Brand Title</label>
+                                <input id="cfg-brand-title" type="text" placeholder="KINETIC" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                            <div>
+                                <label for="cfg-brand-mark" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Brand Mark (Dot if blank)</label>
+                                <input id="cfg-brand-mark" type="text" maxlength="6" placeholder="•" class="w-full px-3 py-2 rounded-lg text-xs font-mono bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Taskbar Category Pills -->
+                    <section class="space-y-3 pb-6 border-b border-black/10 dark:border-white/10">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Taskbar Category Pills</h3>
+                                <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Add, rename, reorder, toggle visibility, or sync with project categories.</p>
+                            </div>
+                            <button id="cfg-sync-categories-btn" type="button" class="px-2.5 py-1 rounded-lg border border-black/15 dark:border-white/15 text-[11px] font-medium hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center gap-1">
+                                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                                <span>Sync from Projects</span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <input id="cfg-new-cat-input" type="text" placeholder="New category label..." class="flex-1 px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            <button id="cfg-add-cat-btn" type="button" class="px-3.5 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-85 transition-opacity">
+                                Add Pill
+                            </button>
+                        </div>
+
+                        <div id="cfg-categories-list" class="space-y-2"></div>
+                    </section>
+
+                    <!-- About Drawer Content -->
+                    <section class="space-y-3 pb-6 border-b border-black/10 dark:border-white/10">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">About Drawer Content</h3>
+                            <span class="font-mono text-[10px] text-neutral-400">Drawer</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="cfg-about-btn-label" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Taskbar Button Label</label>
+                                <input id="cfg-about-btn-label" type="text" placeholder="About" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                            <div>
+                                <label for="cfg-about-kicker" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Drawer Eyebrow</label>
+                                <input id="cfg-about-kicker" type="text" placeholder="About" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                        </div>
+                        <div>
+                            <label for="cfg-about-heading" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Heading</label>
+                            <input id="cfg-about-heading" type="text" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                        </div>
+                        <div>
+                            <label for="cfg-about-bio1" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Primary Paragraph</label>
+                            <textarea id="cfg-about-bio1" rows="3" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400 resize-y"></textarea>
+                        </div>
+                        <div>
+                            <label for="cfg-about-bio2" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Secondary Paragraph</label>
+                            <textarea id="cfg-about-bio2" rows="2" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400 resize-y"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="cfg-about-footer-left" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Footer Left</label>
+                                <input id="cfg-about-footer-left" type="text" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                            <div>
+                                <label for="cfg-about-footer-right" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Footer Right</label>
+                                <input id="cfg-about-footer-right" type="text" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Contact Modal Content -->
+                    <section class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Contact Modal Content</h3>
+                            <span class="font-mono text-[10px] text-neutral-400">Modal</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="cfg-contact-btn-label" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Taskbar Button Label</label>
+                                <input id="cfg-contact-btn-label" type="text" placeholder="Contact" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                            <div>
+                                <label for="cfg-contact-kicker" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Modal Eyebrow</label>
+                                <input id="cfg-contact-kicker" type="text" placeholder="Inquiries" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                        </div>
+                        <div>
+                            <label for="cfg-contact-heading" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Heading</label>
+                            <input id="cfg-contact-heading" type="text" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                        </div>
+                        <div>
+                            <label for="cfg-contact-intro" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Availability / Intro Note</label>
+                            <textarea id="cfg-contact-intro" rows="2" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400 resize-y"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="cfg-contact-email" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Email Address</label>
+                                <input id="cfg-contact-email" type="email" placeholder="hello@kinetic-studio.design" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                            <div>
+                                <label for="cfg-contact-location" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Location</label>
+                                <input id="cfg-contact-location" type="text" placeholder="Copenhagen · Tokyo · Remote" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            </div>
+                        </div>
+                        <div>
+                            <label for="cfg-contact-social" class="block font-mono text-[10px] uppercase tracking-wider text-neutral-400 mb-1">Social / Links Line</label>
+                            <input id="cfg-contact-social" type="text" placeholder="Instagram @kinetic.archive · Are.na /kinetic" class="w-full px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                        </div>
+                    </section>
+
+                </div>
+
+                <div class="px-6 py-4 border-t border-black/10 dark:border-white/10 flex items-center justify-between gap-3 shrink-0 bg-black/[0.02] dark:bg-white/[0.02]">
+                    <button id="cfg-reset-defaults-btn" type="button" class="px-3.5 py-2 rounded-full border border-red-500/35 text-red-600 dark:text-red-400 text-xs font-medium hover:bg-red-500 hover:text-white transition-colors">
+                        Reset to Defaults
+                    </button>
+                    <button id="cfg-save-btn" type="button" class="px-5 py-2 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-85 transition-opacity">
+                        Save &amp; Apply
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add / Edit Project Form -->
+            <form id="studio-form" class="hidden flex-1 flex flex-col overflow-hidden">
+                <div class="flex-1 overflow-y-auto p-6 space-y-5">
+                    <input type="hidden" id="edit-id" />
+
+                    <!-- Cover Image Upload & URL -->
+                    <div>
+                        <label class="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Cover Image *</label>
+                        <div id="cover-dropzone" class="flex flex-col items-center justify-center border-2 border-dashed border-black/15 dark:border-white/15 rounded-xl p-4 text-center cursor-pointer hover:border-neutral-900 dark:hover:border-white transition-colors bg-black/[0.02] dark:bg-white/[0.02]">
+                            <input type="file" id="cover-file-input" accept="image/*" class="hidden" />
+                            <i data-lucide="image-plus" class="w-6 h-6 text-neutral-400 mb-1.5"></i>
+                            <p class="text-xs font-medium">Drop cover image or <span class="underline">browse file</span></p>
+                            <p class="font-mono text-[10px] text-neutral-400 mt-0.5">PNG, JPG, WEBP</p>
+                        </div>
+
+                        <div class="mt-2.5">
+                            <input type="url" id="cover-url-input" placeholder="Or paste cover image URL (https://...)" class="w-full px-3.5 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                        </div>
+
+                        <div id="cover-preview-box" class="hidden mt-3 relative rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5">
+                            <img id="cover-preview-img" src="" alt="Cover preview" class="w-full h-44 object-cover" />
+                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 text-white font-mono text-[10px]">COVER</span>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Images (Multiple Files or URLs) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Gallery Images</label>
+                            <span id="gallery-count-label" class="font-mono text-[11px] text-neutral-400">0 extra</span>
+                        </div>
+                        <div id="gallery-dropzone" class="flex flex-col items-center justify-center border border-dashed border-black/20 dark:border-white/20 rounded-xl p-3.5 text-center cursor-pointer hover:border-neutral-900 dark:hover:border-white transition-colors bg-black/[0.02] dark:bg-white/[0.02]">
+                            <input type="file" id="gallery-file-input" accept="image/*" multiple class="hidden" />
+                            <p class="text-xs">Drop multiple gallery images or <span class="underline">select files</span></p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <input type="url" id="gallery-url-input" placeholder="Add gallery image URL (https://...)" class="flex-1 px-3 py-2 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                            <button id="gallery-add-url-btn" type="button" class="px-3.5 py-2 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 text-xs font-medium transition-colors">
+                                Add
+                            </button>
+                        </div>
+                        <div id="gallery-grid-preview" class="grid grid-cols-3 gap-2.5 mt-3"></div>
+                    </div>
+
+                    <!-- Title -->
+                    <div>
+                        <label for="input-title" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">Title *</label>
+                        <input type="text" id="input-title" required placeholder="Project title" class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                    </div>
+
+                    <!-- Category & Year -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-category" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">Category *</label>
+                            <select id="input-category" class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-surface-light dark:bg-surface-dark border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400"></select>
+                        </div>
+                        <div>
+                            <label for="input-year" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">Year *</label>
+                            <input type="text" id="input-year" required placeholder="2026" class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                        </div>
+                    </div>
+
+                    <!-- Client & Role -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-client" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">Client</label>
+                            <input type="text" id="input-client" placeholder="Client or publication" class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                        </div>
+                        <div>
+                            <label for="input-role" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">Role</label>
+                            <input type="text" id="input-role" placeholder="Art Direction, Photography..." class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="input-description" class="block font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">Description</label>
+                        <textarea id="input-description" rows="4" placeholder="Project notes, context, and material details..." class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-neutral-400 resize-y"></textarea>
+                    </div>
+                </div>
+
+                <div class="px-6 py-4 border-t border-black/10 dark:border-white/10 flex items-center justify-end gap-3 shrink-0 bg-black/[0.02] dark:bg-white/[0.02]">
+                    <button id="studio-cancel-btn" type="button" class="px-4 py-2 rounded-full border border-black/15 dark:border-white/15 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-85 transition-opacity">
+                        Save Project
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ABOUT DRAWER                                                 -->
+    <!-- ============================================================ -->
+    <div id="about-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/50 backdrop-blur-sm opacity-0 transition-opacity duration-250" role="dialog" aria-modal="true" aria-label="About KINETIC">
+        <div id="about-panel" class="w-full max-w-md h-full bg-surface-light dark:bg-surface-dark border-l border-black/10 dark:border-white/10 p-7 flex flex-col justify-between overflow-y-auto transform translate-x-full transition-transform duration-300">
+            <div>
+                <div class="flex items-center justify-between mb-8">
+                    <span id="about-kicker" class="font-mono text-[11px] uppercase tracking-widest text-neutral-400">About</span>
+                    <button id="about-close" type="button" aria-label="Close About drawer" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <h2 id="about-heading" class="font-serif text-4xl leading-tight mb-5">Spatial restraint meets tactile craft.</h2>
+                <p id="about-bio-1" class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 mb-4">
+                    KINETIC is an independent visual and spatial portfolio spanning architecture, editorial publishing, brand identity, photography, digital art, and industrial design.
+                </p>
+                <p id="about-bio-2" class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                    Pan across the full-bleed drag canvas or switch to the looping masonry stream to inspect multi-image case studies and curate your own works inside Studio.
+                </p>
+            </div>
+            <div class="pt-6 border-t border-black/10 dark:border-white/10 font-mono text-[11px] text-neutral-400 flex items-center justify-between gap-2">
+                <span id="about-footer-left">KINETIC ARCHIVE</span>
+                <span id="about-footer-right">2026</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- CONTACT MODAL                                                -->
+    <!-- ============================================================ -->
+    <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm opacity-0 transition-opacity duration-250" role="dialog" aria-modal="true" aria-label="Contact">
+        <div id="contact-panel" class="w-full max-w-md rounded-2xl bg-surface-light dark:bg-surface-dark border border-black/10 dark:border-white/10 p-7 shadow-2xl transform scale-95 transition-transform duration-250">
+            <div class="flex items-center justify-between mb-6">
+                <span id="contact-kicker" class="font-mono text-[11px] uppercase tracking-widest text-neutral-400">Inquiries</span>
+                <button id="contact-close" type="button" aria-label="Close Contact modal" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <h2 id="contact-heading" class="font-serif text-3xl mb-2">Start a conversation</h2>
+            <p id="contact-intro" class="text-sm text-neutral-600 dark:text-neutral-300 mb-5">Available for commissions, art direction, spatial installations, and selected collaborations.</p>
+
+            <div class="p-3.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-between gap-2">
+                <span id="email-address" class="font-mono text-xs sm:text-sm select-all">hello@kinetic-studio.design</span>
+                <button id="copy-email-btn" type="button" class="px-3 py-1.5 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium hover:opacity-85 transition-opacity shrink-0">
+                    Copy
+                </button>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-black/10 dark:border-white/10 space-y-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                <p id="contact-location" class="font-mono text-[11px]">Copenhagen · Tokyo · Remote</p>
+                <p id="contact-social" class="text-xs">Instagram @kinetic.archive · Are.na /kinetic</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TOAST NOTIFICATION                                           -->
+    <!-- ============================================================ -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[60] px-4 py-2.5 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2">
+        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+        <span id="toast-message">Updated</span>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. DEFAULT DATASET (20 Curated Multi-Image Projects)
+        // ============================================================
+        const DEFAULT_CATEGORIES = [
+            'All',
+            'Architecture',
+            'Editorial',
+            'Branding',
+            'Photography',
+            'Digital Art',
+            'Industrial Design'
+        ];
+
+        const STORAGE_KEY = 'kinetic_portfolio_projects_v1';
+        const CATEGORIES_KEY = 'kinetic_portfolio_categories_v1';
+        const SITE_INFO_KEY = 'kinetic_portfolio_site_info_v1';
+
+        const DEFAULT_SITE_INFO = {
+            brandTitle: 'KINETIC',
+            brandMark: '',
+            aboutButtonLabel: 'About',
+            contactButtonLabel: 'Contact',
+            aboutKicker: 'About',
+            aboutHeading: 'Spatial restraint meets tactile craft.',
+            aboutBio1: 'KINETIC is an independent visual and spatial portfolio spanning architecture, editorial publishing, brand identity, photography, digital art, and industrial design.',
+            aboutBio2: 'Pan across the full-bleed drag canvas or switch to the looping masonry stream to inspect multi-image case studies and curate your own works inside Studio.',
+            aboutFooterLeft: 'KINETIC ARCHIVE',
+            aboutFooterRight: '2026',
+            contactKicker: 'Inquiries',
+            contactHeading: 'Start a conversation',
+            contactIntro: 'Available for commissions, art direction, spatial installations, and selected collaborations.',
+            contactEmail: 'hello@kinetic-studio.design',
+            contactLocation: 'Copenhagen · Tokyo · Remote',
+            contactSocial: 'Instagram @kinetic.archive · Are.na /kinetic'
+        };
+
+        const DEFAULT_PROJECTS = [
+            {
+                id: 1,
+                title: 'Monolith in Coastal Mist',
+                category: 'Architecture',
+                year: '2026',
+                client: 'Nordic Pavilion',
+                role: 'Architectural Photography',
+                aspect: 'aspect-[3/4]',
+                coverImage: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85',
+                    'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Board-formed concrete planes studied under diffuse winter coastal fog, softening sharp structural edges into quiet tonal gradients.'
+            },
+            {
+                id: 2,
+                title: 'Solstice Horizon IV',
+                category: 'Photography',
+                year: '2026',
+                client: 'Kinfolk Editorial',
+                role: 'Lead Photographer',
+                aspect: 'aspect-[4/3]',
+                coverImage: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=85',
+                    'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Captured during late twilight when valley mist separates distant mountain ridges from calm reflective water.'
+            },
+            {
+                id: 3,
+                title: 'Kvadrat Weave System',
+                category: 'Branding',
+                year: '2025',
+                client: 'Kvadrat Studio',
+                role: 'Brand Identity & Print',
+                aspect: 'aspect-[1/1]',
+                coverImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?auto=format&fit=crop&w=1000&q=85',
+                    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'A structured visual identity and swatch monograph built around tactile warp-and-weft proportions and restrained typography.'
+            },
+            {
+                id: 4,
+                title: 'Bathymetric Field Study',
+                category: 'Digital Art',
+                year: '2026',
+                client: 'Self-Initiated',
+                role: 'Creative Coder',
+                aspect: 'aspect-[4/5]',
+                coverImage: 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?auto=format&fit=crop&w=1000&q=85',
+                    'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Generative contour surfaces driven by procedural wave fields and specular rim lighting.'
+            },
+            {
+                id: 5,
+                title: 'Glass Atrium 09',
+                category: 'Architecture',
+                year: '2025',
+                client: 'Kunsthalle Extension',
+                role: 'Spatial Documentation',
+                aspect: 'aspect-[16/10]',
+                coverImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1000&q=85',
+                    'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Curtain-wall steel grids projecting shifting geometric shadows across an interior circulation court.'
+            },
+            {
+                id: 6,
+                title: 'Highland Stillness',
+                category: 'Photography',
+                year: '2025',
+                client: 'Cereal Magazine',
+                role: 'Editorial Photographer',
+                aspect: 'aspect-[3/4]',
+                coverImage: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Long-exposure atmospheric studies of highland terrain and low-hanging cloud cover.'
+            },
+            {
+                id: 7,
+                title: 'Botanical Monograph No. 3',
+                category: 'Editorial',
+                year: '2024',
+                client: 'Atelier Editions',
+                role: 'Art Direction',
+                aspect: 'aspect-[4/5]',
+                coverImage: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1000&q=85',
+                    'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Editorial book design pairing archival botanical plates with generous margins and open-spine binding.'
+            },
+            {
+                id: 8,
+                title: 'Chromatic Dispersion II',
+                category: 'Digital Art',
+                year: '2026',
+                client: 'MUTEK Showcase',
+                role: 'Visual Direction',
+                aspect: 'aspect-[1/1]',
+                coverImage: 'https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Light-refraction visuals exploring how translucent gradients bend and overlap in dark space.'
+            },
+            {
+                id: 9,
+                title: 'Desert Brutalism',
+                category: 'Architecture',
+                year: '2024',
+                client: 'Fundacion Casa',
+                role: 'Photographer',
+                aspect: 'aspect-[4/3]',
+                coverImage: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Monolithic masonry volumes set against arid plains, emphasizing shadow depth and thermal mass.'
+            },
+            {
+                id: 10,
+                title: 'Nocturne Transit',
+                category: 'Photography',
+                year: '2025',
+                client: 'Monocle',
+                role: 'Commissioned Series',
+                aspect: 'aspect-[3/4]',
+                coverImage: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Nighttime urban geometry illuminated by sparse streetlamps and wet asphalt reflections.'
+            },
+            {
+                id: 11,
+                title: 'Forma Type System',
+                category: 'Branding',
+                year: '2026',
+                client: 'Forma Foundry',
+                role: 'Design System',
+                aspect: 'aspect-[16/10]',
+                coverImage: 'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Identity and specimen system built around crisp proportions, clear hierarchy, and monochrome contrast.'
+            },
+            {
+                id: 12,
+                title: 'Suspended Equilibrium',
+                category: 'Digital Art',
+                year: '2025',
+                client: 'Vitra Campus',
+                role: '3D & Motion Artist',
+                aspect: 'aspect-[4/5]',
+                coverImage: 'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Sculptural forms balanced in weightless composition with satin metallic and matte finishes.'
+            },
+            {
+                id: 13,
+                title: 'Acoustic Monitor 01',
+                category: 'Industrial Design',
+                year: '2026',
+                client: 'Dieter Archive',
+                role: 'Product Design',
+                aspect: 'aspect-[1/1]',
+                coverImage: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85',
+                    'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Functional audio hardware focused on intuitive tactile controls, clean proportions, and acoustic clarity.'
+            },
+            {
+                id: 14,
+                title: 'Chronograph Series 02',
+                category: 'Industrial Design',
+                year: '2025',
+                client: 'Vesper Horology',
+                role: 'Industrial Direction',
+                aspect: 'aspect-[4/3]',
+                coverImage: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Precision object study highlighting dial legibility, brushed metal surfaces, and balanced silhouette.'
+            },
+            {
+                id: 15,
+                title: 'Limestone Courtyard',
+                category: 'Architecture',
+                year: '2026',
+                client: 'Studio Kengo',
+                role: 'Spatial Design',
+                aspect: 'aspect-[4/5]',
+                coverImage: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Interior architecture framed by natural stone, timber accents, and soft daylight penetration.'
+            },
+            {
+                id: 16,
+                title: 'Paper & Silence Issue 08',
+                category: 'Editorial',
+                year: '2025',
+                client: 'Frame Press',
+                role: 'Editorial Designer',
+                aspect: 'aspect-[3/4]',
+                coverImage: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Print publication dedicated to slow design, typographic rhythm, and tactile paper stocks.'
+            },
+            {
+                id: 17,
+                title: 'Alpine Ridge Dawn',
+                category: 'Photography',
+                year: '2024',
+                client: 'Leica Fotografie',
+                role: 'Photographer',
+                aspect: 'aspect-[16/10]',
+                coverImage: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'First light catching high-altitude ridges above morning valley mist.'
+            },
+            {
+                id: 18,
+                title: 'Lumen Wearable Concept',
+                category: 'Industrial Design',
+                year: '2026',
+                client: 'Lumen Labs',
+                role: 'Hardware Concept',
+                aspect: 'aspect-[1/1]',
+                coverImage: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Minimalist wearable hardware pairing curved glass with calm, unobtrusive interfaces.'
+            },
+            {
+                id: 19,
+                title: 'Archival Grid Anthology',
+                category: 'Editorial',
+                year: '2026',
+                client: 'Phaidon Press',
+                role: 'Book Designer',
+                aspect: 'aspect-[4/3]',
+                coverImage: 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Comprehensive visual index cataloging grid-based print design and editorial systems.'
+            },
+            {
+                id: 20,
+                title: 'Hasami Clay Identity',
+                category: 'Branding',
+                year: '2025',
+                client: 'Atelier Hasami',
+                role: 'Brand Strategy',
+                aspect: 'aspect-[4/5]',
+                coverImage: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1000&q=85',
+                gallery: [
+                    'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?auto=format&fit=crop&w=1000&q=85'
+                ],
+                description: 'Understated identity and packaging for a ceramic workshop rooted in raw stoneware textures.'
+            }
+        ];
+
+        // ============================================================
+        // 2. STATE & STORAGE HELPERS
+        // ============================================================
+        function normalizeProject(p, idx = 0) {
+            return {
+                id: p.id || Date.now() + idx,
+                title: String(p.title || 'Untitled Project'),
+                category: String(p.category || 'Photography'),
+                year: String(p.year || '2026'),
+                client: String(p.client || ''),
+                role: String(p.role || ''),
+                aspect: p.aspect || 'aspect-[4/5]',
+                coverImage: String(p.coverImage || ''),
+                gallery: Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [],
+                description: String(p.description || '')
+            };
+        }
+
+        function loadCategories() {
+            try {
+                const raw = localStorage.getItem(CATEGORIES_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        const cleaned = parsed.map(c => String(c).trim()).filter(Boolean);
+                        if (!cleaned.some(c => c.toLowerCase() === 'all')) {
+                            cleaned.unshift('All');
+                        }
+                        return cleaned;
+                    }
+                }
+            } catch (err) {
+                console.warn('Failed to load categories:', err);
+            }
+            return [...DEFAULT_CATEGORIES];
+        }
+
+        function saveCategories() {
+            try {
+                localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+            } catch (err) {
+                console.warn('Failed to save categories:', err);
+            }
+        }
+
+        function loadSiteInfo() {
+            try {
+                const raw = localStorage.getItem(SITE_INFO_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        return { ...DEFAULT_SITE_INFO, ...parsed };
+                    }
+                }
+            } catch (err) {
+                console.warn('Failed to load site info:', err);
+            }
+            return { ...DEFAULT_SITE_INFO };
+        }
+
+        function saveSiteInfo(infoObj = siteInfo) {
+            try {
+                localStorage.setItem(SITE_INFO_KEY, JSON.stringify(infoObj));
+            } catch (err) {
+                console.warn('Failed to save site info:', err);
+            }
+        }
+
+        function loadProjects() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed.map(normalizeProject);
+                    }
+                }
+            } catch (err) {
+                console.warn('Failed to parse saved projects:', err);
+            }
+            const fresh = DEFAULT_PROJECTS.map(normalizeProject);
+            persistProjects(fresh);
+            return fresh;
+        }
+
+        function persistProjects(list = projects) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (err) {
+                console.warn('localStorage write failed:', err);
+                showToast('Storage limit reached — try smaller files or URLs');
+            }
+        }
+
+        let categories = loadCategories();
+        let hiddenCategories = new Set();
+        let siteInfo = loadSiteInfo();
+        let projects = loadProjects();
+        let activeCategory = 'All';
+        let activeMode = 'canvas';
+        let filteredProjects = [];
+        let activeProjectIndex = 0;
+        let activeImageIndex = 0;
+
+        // Masonry state
+        let masonryCols = [];
+        let masonryBatch = 0;
+
+        // Drag Canvas state
+        let panX = 0;
+        let panY = 0;
+        let dragging = false;
+        let didDrag = false;
+        let startX = 0;
+        let startY = 0;
+        let originX = 0;
+        let originY = 0;
+
+        const CARD_W = 290;
+        const CARD_H = 350;
+        const GAP_X = 36;
+        const GAP_Y = 44;
+        const CANVAS_COLS = 5;
+
+        const canvasSection = document.getElementById('canvas-section');
+        const canvasViewport = document.getElementById('canvas-section');
+        const canvasWorld = document.getElementById('canvas-world');
+        const masonrySection = document.getElementById('masonry-section');
+        const masonryGrid = document.getElementById('masonry-grid');
+        const masonryCountEl = document.getElementById('masonry-count');
+        const emptyStateEl = document.getElementById('empty-state');
+        const scrollSentinel = document.getElementById('scroll-sentinel');
+        const filterContainer = document.getElementById('filter-container');
+        const modeCanvasBtn = document.getElementById('mode-canvas');
+        const modeMasonryBtn = document.getElementById('mode-masonry');
+
+        function getFilteredProjects() {
+            if (activeCategory.toLowerCase() === 'all') return [...projects];
+            return projects.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
+        }
+
+        function applySiteInfoToUI() {
+            document.title = `${siteInfo.brandTitle || 'KINETIC'} — Infinite Gallery Portfolio`;
+
+            const titleEl = document.getElementById('brand-title-text');
+            const markEl = document.getElementById('brand-mark-dot');
+            if (titleEl) titleEl.textContent = siteInfo.brandTitle || 'KINETIC';
+            if (markEl) {
+                const markVal = String(siteInfo.brandMark || '').trim();
+                if (markVal) {
+                    markEl.className = 'font-mono text-xs font-semibold leading-none flex items-center justify-center transition-transform duration-300 group-hover:scale-110';
+                    markEl.textContent = markVal;
+                } else {
+                    markEl.className = 'w-2.5 h-2.5 rounded-full bg-neutral-900 dark:bg-white transition-transform duration-300 group-hover:scale-125';
+                    markEl.textContent = '';
+                }
+            }
+
+            const aboutBtn = document.getElementById('btn-about');
+            const contactBtn = document.getElementById('btn-contact');
+            if (aboutBtn) aboutBtn.textContent = siteInfo.aboutButtonLabel || 'About';
+            if (contactBtn) contactBtn.textContent = siteInfo.contactButtonLabel || 'Contact';
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val || '';
+            };
+
+            setText('about-kicker', siteInfo.aboutKicker);
+            setText('about-heading', siteInfo.aboutHeading);
+            setText('about-bio-1', siteInfo.aboutBio1);
+            setText('about-bio-2', siteInfo.aboutBio2);
+            setText('about-footer-left', siteInfo.aboutFooterLeft);
+            setText('about-footer-right', siteInfo.aboutFooterRight);
+
+            setText('contact-kicker', siteInfo.contactKicker);
+            setText('contact-heading', siteInfo.contactHeading);
+            setText('contact-intro', siteInfo.contactIntro);
+            setText('email-address', siteInfo.contactEmail || 'hello@kinetic-studio.design');
+            setText('contact-location', siteInfo.contactLocation);
+            setText('contact-social', siteInfo.contactSocial);
+        }
+
+        function renderCategoryPills() {
+            filterContainer.innerHTML = '';
+            const visibleCategories = categories.filter(cat => {
+                if (cat.toLowerCase() === 'all') return true;
+                return !hiddenCategories.has(cat.toLowerCase());
+            });
+
+            visibleCategories.forEach(cat => {
+                const isActive = cat.toLowerCase() === activeCategory.toLowerCase();
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = cat;
+                btn.className = isActive
+                    ? 'px-3 py-1 rounded-full text-xs font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition-colors whitespace-nowrap shrink-0'
+                    : 'px-3 py-1 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-black/5 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0';
+                btn.addEventListener('click', () => {
+                    activeCategory = cat;
+                    filteredProjects = getFilteredProjects();
+                    renderCategoryPills();
+                    refreshActiveView();
+                });
+                filterContainer.appendChild(btn);
+            });
+        }
+
+        function populateCategorySelect(selectedCat = 'Architecture') {
+            const selectEl = document.getElementById('input-category');
+            const selectable = categories.filter(c => c.toLowerCase() !== 'all');
+            selectEl.innerHTML = '';
+            selectable.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                selectEl.appendChild(opt);
+            });
+            if (selectable.includes(selectedCat)) {
+                selectEl.value = selectedCat;
+            } else if (selectable.length) {
+                selectEl.value = selectable[0];
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const label = document.getElementById('toast-message');
+            label.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2400);
+        }
+
+        function getFallbackImage(project) {
+            const safeTitle = String(project.title || 'KINETIC').replace(/[<>&'"]/g, '');
+            const safeCat = String(project.category || 'WORK').toUpperCase().replace(/[<>&'"]/g, '');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="900" viewBox="0 0 800 900">
+                <rect width="800" height="900" fill="#18181b"/>
+                <circle cx="400" cy="420" r="120" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+                <text x="50%" y="49%" dominant-baseline="middle" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-family="sans-serif" font-size="20" letter-spacing="4">${safeCat}</text>
+                <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-family="sans-serif" font-size="15">${safeTitle}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        function getAllProjectImages(project) {
+            const list = [];
+            if (project.coverImage) list.push(project.coverImage);
+            if (Array.isArray(project.gallery)) {
+                project.gallery.forEach(img => {
+                    if (img) list.push(img);
+                });
+            }
+            return list.length ? list : [getFallbackImage(project)];
+        }
+
+        function readImageFile(file, onLoaded) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                if (typeof ev.target.result === 'string') {
+                    onLoaded(ev.target.result);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ============================================================
+        // 3. INFINITE DRAG CANVAS ENGINE
+        // ============================================================
+        function getTileDimensions() {
+            const rows = Math.max(1, Math.ceil(filteredProjects.length / CANVAS_COLS));
+            const tileW = CANVAS_COLS * (CARD_W + GAP_X) + 96;
+            const tileH = rows * (CARD_H + GAP_Y) + 128;
+            return { tileW, tileH };
+        }
+
+        function wrapOffset(val, size) {
+            return ((val % size) + size) % size;
+        }
+
+        function renderCanvas() {
+            canvasWorld.innerHTML = '';
+            if (!filteredProjects.length) {
+                canvasWorld.innerHTML = `
+                    <div class="fixed inset-0 flex flex-col items-center justify-center pointer-events-none px-4 text-center">
+                        <p class="font-serif text-2xl mb-2">No works in this view.</p>
+                        <button type="button" onclick="resetFilterToAll()" class="pointer-events-auto px-4 py-2 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-medium">
+                            Show All Works
+                        </button>
+                    </div>
+                `;
+                canvasWorld.style.transform = 'translate3d(0px, 0px, 0)';
+                return;
+            }
+
+            const { tileW, tileH } = getTileDimensions();
+            const fragment = document.createDocumentFragment();
+
+            // 3x3 wrap-around tile matrix for seamless infinite panning
+            for (let ty = -1; ty <= 1; ty++) {
+                for (let tx = -1; tx <= 1; tx++) {
+                    const offsetX = tx * tileW;
+                    const offsetY = ty * tileH;
+
+                    filteredProjects.forEach((project, idx) => {
+                        const col = idx % CANVAS_COLS;
+                        const row = Math.floor(idx / CANVAS_COLS);
+                        const staggerY = (col % 2 === 1) ? 28 : 0;
+                        const x = offsetX + col * (CARD_W + GAP_X) + 48;
+                        const y = offsetY + row * (CARD_H + GAP_Y) + staggerY + 96;
+
+                        const totalImgs = getAllProjectImages(project).length;
+                        const fallbackSrc = getFallbackImage(project);
+
+                        const card = document.createElement('article');
+                        card.className = 'gallery-card group absolute rounded-xl overflow-hidden bg-card-light dark:bg-card-dark border border-black/10 dark:border-white/10 shadow-lg cursor-pointer';
+                        card.style.width = `${CARD_W}px`;
+                        card.style.height = `${CARD_H}px`;
+                        card.style.left = `${x}px`;
+                        card.style.top = `${y}px`;
+
+                        card.innerHTML = `
+                            <img
+                                src="${project.coverImage || fallbackSrc}"
+                                alt="${project.title}"
+                                draggable="false"
+                                onerror="this.onerror=null; this.src='${fallbackSrc}';"
+                                class="w-full h-full object-cover pointer-events-none"
+                            />
+                            <div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/60 text-white font-mono text-[10px] backdrop-blur-md flex items-center gap-1">
+                                <i data-lucide="layers" class="w-3 h-3"></i>
+                                <span>${totalImgs}</span>
+                            </div>
+                            <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-white/75 mb-0.5">
+                                    <span>${project.category}</span>
+                                    <span>${project.year}</span>
+                                </div>
+                                <h3 class="text-white text-sm font-medium leading-snug">${project.title}</h3>
+                            </div>
+                        `;
+
+                        card.addEventListener('click', () => {
+                            if (!didDrag) openProjectModal(idx);
+                        });
+
+                        fragment.appendChild(card);
+                    });
+                }
+            }
+
+            canvasWorld.appendChild(fragment);
+            applyCanvasPan();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function applyCanvasPan() {
+            if (!filteredProjects.length) return;
+            const { tileW, tileH } = getTileDimensions();
+            const wrappedX = wrapOffset(panX, tileW) - tileW;
+            const wrappedY = wrapOffset(panY, tileH) - tileH;
+            canvasWorld.style.transform = `translate3d(${wrappedX}px, ${wrappedY}px, 0)`;
+            canvasViewport.style.backgroundPosition = `${panX}px ${panY}px`;
+        }
+
+        function beginPan(clientX, clientY) {
+            dragging = true;
+            didDrag = false;
+            startX = clientX;
+            startY = clientY;
+            originX = panX;
+            originY = panY;
+            canvasViewport.classList.add('grabbing');
+        }
+
+        function movePan(clientX, clientY) {
+            if (!dragging) return;
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+            if (Math.hypot(dx, dy) > 6) {
+                didDrag = true;
+            }
+            panX = originX + dx;
+            panY = originY + dy;
+            applyCanvasPan();
+        }
+
+        function endPan() {
+            if (!dragging) return;
+            dragging = false;
+            canvasViewport.classList.remove('grabbing');
+            setTimeout(() => { didDrag = false; }, 50);
+        }
+
+        canvasViewport.addEventListener('mousedown', (e) => beginPan(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => movePan(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endPan);
+
+        canvasViewport.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) beginPan(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (dragging && e.touches.length === 1) movePan(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', endPan);
+
+        canvasViewport.addEventListener('wheel', (e) => {
+            if (activeMode !== 'canvas') return;
+            e.preventDefault();
+            panX -= e.deltaX;
+            panY -= e.deltaY;
+            applyCanvasPan();
+        }, { passive: false });
+
+        document.getElementById('canvas-center-btn').addEventListener('click', () => {
+            panX = 0;
+            panY = 0;
+            applyCanvasPan();
+        });
+
+        // ============================================================
+        // 4. LOOPING INFINITE MASONRY SCROLL
+        // ============================================================
+        function getMasonryColumnCount() {
+            const w = window.innerWidth;
+            if (w >= 1280) return 4;
+            if (w >= 1024) return 3;
+            if (w >= 640) return 2;
+            return 1;
+        }
+
+        function buildMasonryColumns() {
+            const cols = getMasonryColumnCount();
+            masonryGrid.innerHTML = '';
+            masonryCols = [];
+            for (let i = 0; i < cols; i++) {
+                const col = document.createElement('div');
+                col.className = 'flex flex-col gap-5';
+                masonryGrid.appendChild(col);
+                masonryCols.push(col);
+            }
+        }
+
+        function appendMasonryBatch() {
+            masonryCountEl.textContent = String(filteredProjects.length);
+            if (!filteredProjects.length) {
+                emptyStateEl.classList.remove('hidden');
+                scrollSentinel.classList.add('hidden');
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+            emptyStateEl.classList.add('hidden');
+            scrollSentinel.classList.remove('hidden');
+
+            filteredProjects.forEach((project, idx) => {
+                const globalPos = masonryBatch * filteredProjects.length + idx;
+                const col = masonryCols[globalPos % masonryCols.length];
+                const totalImgs = getAllProjectImages(project).length;
+                const fallbackSrc = getFallbackImage(project);
+
+                const card = document.createElement('article');
+                card.className = 'gallery-card group relative rounded-xl overflow-hidden bg-card-light dark:bg-card-dark border border-black/10 dark:border-white/10 cursor-pointer animate-fade-up';
+                card.style.animationDelay = `${(idx % 6) * 40}ms`;
+
+                card.innerHTML = `
+                    <div class="relative w-full ${project.aspect} overflow-hidden">
+                        <img
+                            src="${project.coverImage || fallbackSrc}"
+                            alt="${project.title}"
+                            loading="lazy"
+                            onerror="this.onerror=null; this.src='${fallbackSrc}';"
+                            class="w-full h-full object-cover"
+                        />
+                        <div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/60 text-white font-mono text-[10px] backdrop-blur-md flex items-center gap-1">
+                            <i data-lucide="layers" class="w-3 h-3"></i>
+                            <span>${totalImgs}</span>
+                        </div>
+                        <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-white/75 mb-1">
+                                <span>${project.category}</span>
+                                <span>${project.year}</span>
+                            </div>
+                            <h3 class="text-white text-base font-medium leading-snug">${project.title}</h3>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => openProjectModal(idx));
+                col.appendChild(card);
+            });
+
+            masonryBatch++;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function resetMasonry() {
+            masonryBatch = 0;
+            buildMasonryColumns();
+            appendMasonryBatch();
+        }
+
+        const masonryObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && activeMode === 'masonry' && filteredProjects.length > 0) {
+                appendMasonryBatch();
+            }
+        }, { rootMargin: '260px' });
+        masonryObserver.observe(scrollSentinel);
+
+        window.addEventListener('resize', () => {
+            if (activeMode === 'masonry' && masonryCols.length !== getMasonryColumnCount()) {
+                resetMasonry();
+            }
+        });
+
+        // ============================================================
+        // 5. MODE SWITCHING & THEME
+        // ============================================================
+        function setExplorationMode(mode) {
+            activeMode = mode;
+            const activeStyle = 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white shadow-sm';
+            const inactiveStyle = 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white';
+
+            if (mode === 'canvas') {
+                canvasSection.classList.remove('hidden');
+                masonrySection.classList.add('hidden');
+                modeCanvasBtn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${activeStyle}`;
+                modeMasonryBtn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${inactiveStyle}`;
+                renderCanvas();
+            } else {
+                masonrySection.classList.remove('hidden');
+                canvasSection.classList.add('hidden');
+                modeMasonryBtn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${activeStyle}`;
+                modeCanvasBtn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${inactiveStyle}`;
+                resetMasonry();
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function refreshActiveView() {
+            if (activeMode === 'canvas') {
+                renderCanvas();
+            } else {
+                resetMasonry();
+            }
+        }
+
+        window.resetFilterToAll = function () {
+            activeCategory = 'All';
+            filteredProjects = getFilteredProjects();
+            renderCategoryPills();
+            refreshActiveView();
+        };
+
+        modeCanvasBtn.addEventListener('click', () => setExplorationMode('canvas'));
+        modeMasonryBtn.addEventListener('click', () => setExplorationMode('masonry'));
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        document.getElementById('brand-reset').addEventListener('click', (e) => {
+            e.preventDefault();
+            activeCategory = 'All';
+            filteredProjects = getFilteredProjects();
+            panX = 0;
+            panY = 0;
+            renderCategoryPills();
+            refreshActiveView();
+        });
+
+        document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+            projects = DEFAULT_PROJECTS.map(normalizeProject);
+            categories = [...DEFAULT_CATEGORIES];
+            persistProjects(projects);
+            saveCategories();
+            activeCategory = 'All';
+            filteredProjects = getFilteredProjects();
+            renderCategoryPills();
+            refreshActiveView();
+            showToast('Restored 20 default projects');
+        });
+
+        // ============================================================
+        // 6. PROJECT DETAIL LIGHTBOX MODAL
+        // ============================================================
+        const projectModal = document.getElementById('project-modal');
+        const projectModalPanel = document.getElementById('project-modal-panel');
+        const modalMainImg = document.getElementById('modal-main-img');
+        const modalThumbs = document.getElementById('modal-thumbs');
+        const modalImgCounter = document.getElementById('modal-img-counter');
+
+        function renderModalImage(imgIdx) {
+            const project = filteredProjects[activeProjectIndex];
+            if (!project) return;
+            const images = getAllProjectImages(project);
+            activeImageIndex = ((imgIdx % images.length) + images.length) % images.length;
+
+            const fallbackSrc = getFallbackImage(project);
+            modalMainImg.onerror = () => { modalMainImg.src = fallbackSrc; };
+            modalMainImg.src = images[activeImageIndex];
+            modalMainImg.alt = `${project.title} (${activeImageIndex + 1} of ${images.length})`;
+            modalImgCounter.textContent = `${activeImageIndex + 1} / ${images.length}`;
+
+            const showArrows = images.length > 1;
+            document.getElementById('modal-img-prev').classList.toggle('hidden', !showArrows);
+            document.getElementById('modal-img-next').classList.toggle('hidden', !showArrows);
+
+            Array.from(modalThumbs.children).forEach((btn, idx) => {
+                if (idx === activeImageIndex) {
+                    btn.classList.add('ring-2', 'ring-white', 'opacity-100');
+                    btn.classList.remove('opacity-50');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-white', 'opacity-100');
+                    btn.classList.add('opacity-50');
+                }
+            });
+        }
+
+        function loadProjectIntoModal(projIdx) {
+            const project = filteredProjects[projIdx];
+            if (!project) return;
+            activeImageIndex = 0;
+
+            const images = getAllProjectImages(project);
+            const fallbackSrc = getFallbackImage(project);
+            modalThumbs.innerHTML = '';
+
+            images.forEach((src, i) => {
+                const thumbBtn = document.createElement('button');
+                thumbBtn.type = 'button';
+                thumbBtn.className = 'w-16 h-12 rounded-lg overflow-hidden shrink-0 opacity-50 hover:opacity-100 transition-all focus:outline-none';
+                thumbBtn.innerHTML = `<img src="${src}" alt="Thumbnail ${i + 1}" onerror="this.onerror=null; this.src='${fallbackSrc}';" class="w-full h-full object-cover" />`;
+                thumbBtn.addEventListener('click', () => renderModalImage(i));
+                modalThumbs.appendChild(thumbBtn);
+            });
+
+            renderModalImage(0);
+
+            document.getElementById('modal-category').textContent = project.category;
+            document.getElementById('modal-year').textContent = project.year;
+            document.getElementById('modal-title').textContent = project.title;
+            document.getElementById('modal-description').textContent = project.description || 'No description provided.';
+
+            const clientRow = document.getElementById('modal-client-row');
+            if (project.client) {
+                clientRow.classList.remove('hidden');
+                document.getElementById('modal-client').textContent = project.client;
+            } else {
+                clientRow.classList.add('hidden');
+            }
+
+            const roleRow = document.getElementById('modal-role-row');
+            if (project.role) {
+                roleRow.classList.remove('hidden');
+                document.getElementById('modal-role').textContent = project.role;
+            } else {
+                roleRow.classList.add('hidden');
+            }
+
+            const pad = (n) => String(n).padStart(2, '0');
+            document.getElementById('modal-project-counter').textContent = `${pad(projIdx + 1)} / ${pad(filteredProjects.length)}`;
+        }
+
+        function openProjectModal(projIdx) {
+            if (!filteredProjects.length) return;
+            activeProjectIndex = projIdx;
+            loadProjectIntoModal(projIdx);
+            projectModal.classList.remove('hidden');
+            projectModal.classList.add('flex');
+            requestAnimationFrame(() => {
+                projectModal.classList.remove('opacity-0');
+                projectModalPanel.classList.remove('scale-95');
+                projectModalPanel.classList.add('scale-100');
+            });
+        }
+
+        function closeProjectModal() {
+            projectModal.classList.add('opacity-0');
+            projectModalPanel.classList.remove('scale-100');
+            projectModalPanel.classList.add('scale-95');
+            setTimeout(() => {
+                projectModal.classList.add('hidden');
+                projectModal.classList.remove('flex');
+            }, 220);
+        }
+
+        function stepProject(delta) {
+            if (!filteredProjects.length) return;
+            activeProjectIndex = (activeProjectIndex + delta + filteredProjects.length) % filteredProjects.length;
+            loadProjectIntoModal(activeProjectIndex);
+        }
+
+        document.getElementById('modal-close').addEventListener('click', closeProjectModal);
+        projectModal.addEventListener('click', (e) => {
+            if (e.target === projectModal) closeProjectModal();
+        });
+        document.getElementById('modal-img-prev').addEventListener('click', () => renderModalImage(activeImageIndex - 1));
+        document.getElementById('modal-img-next').addEventListener('click', () => renderModalImage(activeImageIndex + 1));
+        document.getElementById('modal-prev-project').addEventListener('click', () => stepProject(-1));
+        document.getElementById('modal-next-project').addEventListener('click', () => stepProject(1));
+
+        window.addEventListener('keydown', (e) => {
+            if (projectModal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeProjectModal();
+            if (e.key === 'ArrowLeft') renderModalImage(activeImageIndex - 1);
+            if (e.key === 'ArrowRight') renderModalImage(activeImageIndex + 1);
+        });
+
+        // ============================================================
+        // 7. ABOUT DRAWER & CONTACT MODAL
+        // ============================================================
+        const aboutDrawer = document.getElementById('about-drawer');
+        const aboutPanel = document.getElementById('about-panel');
+        const contactModal = document.getElementById('contact-modal');
+        const contactPanel = document.getElementById('contact-panel');
+
+        document.getElementById('btn-about').addEventListener('click', () => {
+            aboutDrawer.classList.remove('hidden');
+            aboutDrawer.classList.add('flex');
+            requestAnimationFrame(() => {
+                aboutDrawer.classList.remove('opacity-0');
+                aboutPanel.classList.remove('translate-x-full');
+            });
+        });
+
+        function closeAboutDrawer() {
+            aboutDrawer.classList.add('opacity-0');
+            aboutPanel.classList.add('translate-x-full');
+            setTimeout(() => {
+                aboutDrawer.classList.add('hidden');
+                aboutDrawer.classList.remove('flex');
+            }, 220);
+        }
+        document.getElementById('about-close').addEventListener('click', closeAboutDrawer);
+        aboutDrawer.addEventListener('click', (e) => { if (e.target === aboutDrawer) closeAboutDrawer(); });
+
+        document.getElementById('btn-contact').addEventListener('click', () => {
+            contactModal.classList.remove('hidden');
+            contactModal.classList.add('flex');
+            requestAnimationFrame(() => {
+                contactModal.classList.remove('opacity-0');
+                contactPanel.classList.remove('scale-95');
+            });
+        });
+
+        function closeContactModal() {
+            contactModal.classList.add('opacity-0');
+            contactPanel.classList.remove('scale-95');
+            setTimeout(() => {
+                contactModal.classList.add('hidden');
+                contactModal.classList.remove('flex');
+            }, 220);
+        }
+        document.getElementById('contact-close').addEventListener('click', closeContactModal);
+        contactModal.addEventListener('click', (e) => { if (e.target === contactModal) closeContactModal(); });
+
+        document.getElementById('copy-email-btn').addEventListener('click', () => {
+            const email = document.getElementById('email-address').textContent.trim();
+            const helper = document.createElement('textarea');
+            helper.value = email;
+            document.body.appendChild(helper);
+            helper.select();
+            document.execCommand('copy');
+            document.body.removeChild(helper);
+            showToast('Email copied to clipboard');
+        });
+
+        // ============================================================
+        // 8. STUDIO DRAWER MANAGER (PROJECTS + TASKBAR & INFO TAB)
+        // ============================================================
+        const studioDrawer = document.getElementById('studio-drawer');
+        const studioPanel = document.getElementById('studio-panel');
+        const studioHeading = document.getElementById('studio-heading');
+        const studioTabBar = document.getElementById('studio-tab-bar');
+        const studioTabProjects = document.getElementById('studio-tab-projects');
+        const studioTabTaskbarInfo = document.getElementById('studio-tab-taskbar-info');
+        const studioListView = document.getElementById('studio-list-view');
+        const studioTaskbarInfoView = document.getElementById('studio-taskbar-info-view');
+        const studioForm = document.getElementById('studio-form');
+        const studioListEl = document.getElementById('studio-list');
+
+        const cfgBrandTitle = document.getElementById('cfg-brand-title');
+        const cfgBrandMark = document.getElementById('cfg-brand-mark');
+        const cfgNewCatInput = document.getElementById('cfg-new-cat-input');
+        const cfgAddCatBtn = document.getElementById('cfg-add-cat-btn');
+        const cfgSyncCategoriesBtn = document.getElementById('cfg-sync-categories-btn');
+        const cfgCategoriesList = document.getElementById('cfg-categories-list');
+
+        const cfgAboutBtnLabel = document.getElementById('cfg-about-btn-label');
+        const cfgAboutKicker = document.getElementById('cfg-about-kicker');
+        const cfgAboutHeading = document.getElementById('cfg-about-heading');
+        const cfgAboutBio1 = document.getElementById('cfg-about-bio1');
+        const cfgAboutBio2 = document.getElementById('cfg-about-bio2');
+        const cfgAboutFooterLeft = document.getElementById('cfg-about-footer-left');
+        const cfgAboutFooterRight = document.getElementById('cfg-about-footer-right');
+
+        const cfgContactBtnLabel = document.getElementById('cfg-contact-btn-label');
+        const cfgContactKicker = document.getElementById('cfg-contact-kicker');
+        const cfgContactHeading = document.getElementById('cfg-contact-heading');
+        const cfgContactIntro = document.getElementById('cfg-contact-intro');
+        const cfgContactEmail = document.getElementById('cfg-contact-email');
+        const cfgContactLocation = document.getElementById('cfg-contact-location');
+        const cfgContactSocial = document.getElementById('cfg-contact-social');
+
+        const cfgSaveBtn = document.getElementById('cfg-save-btn');
+        const cfgResetDefaultsBtn = document.getElementById('cfg-reset-defaults-btn');
+
+        const editIdInput = document.getElementById('edit-id');
+        const coverDropzone = document.getElementById('cover-dropzone');
+        const coverFileInput = document.getElementById('cover-file-input');
+        const coverPreviewBox = document.getElementById('cover-preview-box');
+        const coverPreviewImg = document.getElementById('cover-preview-img');
+        const coverUrlInput = document.getElementById('cover-url-input');
+
+        const galleryDropzone = document.getElementById('gallery-dropzone');
+        const galleryFileInput = document.getElementById('gallery-file-input');
+        const galleryUrlInput = document.getElementById('gallery-url-input');
+        const galleryAddUrlBtn = document.getElementById('gallery-add-url-btn');
+        const galleryGridPreview = document.getElementById('gallery-grid-preview');
+        const galleryCountLabel = document.getElementById('gallery-count-label');
+
+        const newCategoryInput = document.getElementById('new-category-input');
+        const addCategoryBtn = document.getElementById('add-category-btn');
+        const studioImportBtn = document.getElementById('studio-import-btn');
+        const studioImportFile = document.getElementById('studio-import-file');
+
+        const inputTitle = document.getElementById('input-title');
+        const inputCategory = document.getElementById('input-category');
+        const inputYear = document.getElementById('input-year');
+        const inputClient = document.getElementById('input-client');
+        const inputRole = document.getElementById('input-role');
+        const inputDescription = document.getElementById('input-description');
+
+        let draftCoverDataUrl = '';
+        let draftGalleryImages = [];
+
+        function setCoverPreview(src) {
+            if (src) {
+                coverPreviewImg.src = src;
+                coverPreviewBox.classList.remove('hidden');
+            } else {
+                coverPreviewImg.src = '';
+                coverPreviewBox.classList.add('hidden');
+            }
+        }
+
+        function renderStudioGalleryPreview() {
+            galleryGridPreview.innerHTML = '';
+            galleryCountLabel.textContent = `${draftGalleryImages.length} extra`;
+
+            draftGalleryImages.forEach((src, idx) => {
+                const tile = document.createElement('div');
+                tile.className = 'relative group rounded-lg overflow-hidden aspect-square bg-black/10 dark:bg-white/10 border border-black/10 dark:border-white/10';
+                tile.innerHTML = `
+                    <img src="${src}" alt="Gallery item ${idx + 1}" class="w-full h-full object-cover" />
+                    <button type="button" data-remove aria-label="Remove gallery image" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 hover:bg-red-600 text-white text-xs flex items-center justify-center transition-colors">×</button>
+                    <button type="button" data-promote class="absolute inset-x-0 bottom-0 py-1 bg-black/75 text-white text-[10px] font-medium opacity-0 group-hover:opacity-100 transition-opacity">Set as Cover</button>
+                `;
+                tile.querySelector('[data-remove]').addEventListener('click', () => {
+                    draftGalleryImages.splice(idx, 1);
+                    renderStudioGalleryPreview();
+                });
+                tile.querySelector('[data-promote]').addEventListener('click', () => {
+                    const prevCover = draftCoverDataUrl || coverUrlInput.value.trim();
+                    const promoted = draftGalleryImages.splice(idx, 1)[0];
+                    if (prevCover) draftGalleryImages.unshift(prevCover);
+                    if (promoted.startsWith('data:')) {
+                        draftCoverDataUrl = promoted;
+                        coverUrlInput.value = '';
+                    } else {
+                        draftCoverDataUrl = '';
+                        coverUrlInput.value = promoted;
+                    }
+                    setCoverPreview(promoted);
+                    renderStudioGalleryPreview();
+                    showToast('Set as cover image');
+                });
+                galleryGridPreview.appendChild(tile);
+            });
+        }
+
+        function openStudioListView() {
+            studioHeading.textContent = 'KINETIC Studio';
+            studioTabBar.classList.remove('hidden');
+            studioTabProjects.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition-colors flex items-center gap-1.5';
+            studioTabTaskbarInfo.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center gap-1.5';
+            studioForm.classList.add('hidden');
+            studioTaskbarInfoView.classList.add('hidden');
+            studioListView.classList.remove('hidden');
+            renderStudioList();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderTaskbarCategoryEditor() {
+            cfgCategoriesList.innerHTML = '';
+
+            categories.forEach((cat, idx) => {
+                const isAllPill = cat.toLowerCase() === 'all';
+                const isHidden = !isAllPill && hiddenCategories.has(cat.toLowerCase());
+
+                const item = document.createElement('div');
+                item.className = 'flex items-center gap-2 p-2 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02]';
+
+                const renameInput = document.createElement('input');
+                renameInput.type = 'text';
+                renameInput.value = cat;
+                renameInput.disabled = isAllPill;
+                renameInput.className = 'flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-neutral-400';
+
+                renameInput.addEventListener('change', () => {
+                    if (isAllPill) return;
+                    const oldName = categories[idx];
+                    const nextName = renameInput.value.trim();
+                    if (!nextName) {
+                        renameInput.value = oldName;
+                        return;
+                    }
+                    const duplicate = categories.some((c, i) => i !== idx && c.toLowerCase() === nextName.toLowerCase());
+                    if (duplicate) {
+                        showToast('Category already exists');
+                        renameInput.value = oldName;
+                        return;
+                    }
+
+                    categories[idx] = nextName;
+                    if (hiddenCategories.has(oldName.toLowerCase())) {
+                        hiddenCategories.delete(oldName.toLowerCase());
+                        hiddenCategories.add(nextName.toLowerCase());
+                    }
+                    projects.forEach(p => {
+                        if (p.category.toLowerCase() === oldName.toLowerCase()) {
+                            p.category = nextName;
+                        }
+                    });
+                    if (activeCategory.toLowerCase() === oldName.toLowerCase()) {
+                        activeCategory = nextName;
+                    }
+
+                    saveCategories();
+                    persistProjects(projects);
+                    filteredProjects = getFilteredProjects();
+                    renderCategoryPills();
+                    renderTaskbarCategoryEditor();
+                    refreshActiveView();
+                    showToast(`Renamed "${oldName}" to "${nextName}"`);
+                });
+
+                const moveUpBtn = document.createElement('button');
+                moveUpBtn.type = 'button';
+                moveUpBtn.title = 'Move up';
+                moveUpBtn.disabled = isAllPill || idx <= 1;
+                moveUpBtn.className = 'p-1.5 rounded-lg border border-black/10 dark:border-white/10 text-xs disabled:opacity-30 hover:bg-black/5 dark:hover:bg-white/10';
+                moveUpBtn.innerHTML = '<i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>';
+                moveUpBtn.addEventListener('click', () => {
+                    if (idx <= 1) return;
+                    [categories[idx - 1], categories[idx]] = [categories[idx], categories[idx - 1]];
+                    saveCategories();
+                    renderCategoryPills();
+                    renderTaskbarCategoryEditor();
+                });
+
+                const moveDownBtn = document.createElement('button');
+                moveDownBtn.type = 'button';
+                moveDownBtn.title = 'Move down';
+                moveDownBtn.disabled = isAllPill || idx >= categories.length - 1;
+                moveDownBtn.className = 'p-1.5 rounded-lg border border-black/10 dark:border-white/10 text-xs disabled:opacity-30 hover:bg-black/5 dark:hover:bg-white/10';
+                moveDownBtn.innerHTML = '<i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>';
+                moveDownBtn.addEventListener('click', () => {
+                    if (idx >= categories.length - 1) return;
+                    [categories[idx + 1], categories[idx]] = [categories[idx], categories[idx + 1]];
+                    saveCategories();
+                    renderCategoryPills();
+                    renderTaskbarCategoryEditor();
+                });
+
+                const toggleVisBtn = document.createElement('button');
+                toggleVisBtn.type = 'button';
+                toggleVisBtn.disabled = isAllPill;
+                toggleVisBtn.className = isAllPill
+                    ? 'px-2 py-1 rounded-lg text-[10px] font-mono opacity-40 cursor-default'
+                    : (isHidden
+                        ? 'px-2 py-1 rounded-lg border border-black/15 dark:border-white/15 text-[10px] font-mono text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                        : 'px-2 py-1 rounded-lg bg-black/10 dark:bg-white/10 text-[10px] font-mono');
+                toggleVisBtn.textContent = isAllPill ? 'Always' : (isHidden ? 'Hidden' : 'Shown');
+                toggleVisBtn.addEventListener('click', () => {
+                    if (isAllPill) return;
+                    const key = cat.toLowerCase();
+                    if (hiddenCategories.has(key)) {
+                        hiddenCategories.delete(key);
+                    } else {
+                        hiddenCategories.add(key);
+                        if (activeCategory.toLowerCase() === key) {
+                            activeCategory = 'All';
+                            filteredProjects = getFilteredProjects();
+                            refreshActiveView();
+                        }
+                    }
+                    renderCategoryPills();
+                    renderTaskbarCategoryEditor();
+                });
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.disabled = isAllPill;
+                removeBtn.title = 'Remove category pill';
+                removeBtn.className = 'p-1.5 rounded-lg border border-red-500/25 text-red-500 disabled:opacity-25 hover:bg-red-500 hover:text-white transition-colors';
+                removeBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+                removeBtn.addEventListener('click', () => {
+                    if (isAllPill) return;
+                    const key = cat.toLowerCase();
+                    categories.splice(idx, 1);
+                    hiddenCategories.delete(key);
+                    if (activeCategory.toLowerCase() === key) {
+                        activeCategory = 'All';
+                        filteredProjects = getFilteredProjects();
+                        refreshActiveView();
+                    }
+                    saveCategories();
+                    renderCategoryPills();
+                    renderTaskbarCategoryEditor();
+                    showToast(`Removed "${cat}"`);
+                });
+
+                item.appendChild(renameInput);
+                item.appendChild(moveUpBtn);
+                item.appendChild(moveDownBtn);
+                item.appendChild(toggleVisBtn);
+                item.appendChild(removeBtn);
+                cfgCategoriesList.appendChild(item);
+            });
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function populateTaskbarInfoForm() {
+            cfgBrandTitle.value = siteInfo.brandTitle || '';
+            cfgBrandMark.value = siteInfo.brandMark || '';
+
+            cfgAboutBtnLabel.value = siteInfo.aboutButtonLabel || 'About';
+            cfgAboutKicker.value = siteInfo.aboutKicker || 'About';
+            cfgAboutHeading.value = siteInfo.aboutHeading || '';
+            cfgAboutBio1.value = siteInfo.aboutBio1 || '';
+            cfgAboutBio2.value = siteInfo.aboutBio2 || '';
+            cfgAboutFooterLeft.value = siteInfo.aboutFooterLeft || '';
+            cfgAboutFooterRight.value = siteInfo.aboutFooterRight || '';
+
+            cfgContactBtnLabel.value = siteInfo.contactButtonLabel || 'Contact';
+            cfgContactKicker.value = siteInfo.contactKicker || 'Inquiries';
+            cfgContactHeading.value = siteInfo.contactHeading || '';
+            cfgContactIntro.value = siteInfo.contactIntro || '';
+            cfgContactEmail.value = siteInfo.contactEmail || '';
+            cfgContactLocation.value = siteInfo.contactLocation || '';
+            cfgContactSocial.value = siteInfo.contactSocial || '';
+
+            renderTaskbarCategoryEditor();
+        }
+
+        function openStudioTaskbarInfoView() {
+            studioHeading.textContent = 'Taskbar & Info';
+            studioTabBar.classList.remove('hidden');
+            studioTabTaskbarInfo.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition-colors flex items-center gap-1.5';
+            studioTabProjects.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center gap-1.5';
+            studioForm.classList.add('hidden');
+            studioListView.classList.add('hidden');
+            studioTaskbarInfoView.classList.remove('hidden');
+            populateTaskbarInfoForm();
+        }
+
+        function openStudioFormView(project = null) {
+            studioTabBar.classList.add('hidden');
+            studioListView.classList.add('hidden');
+            studioTaskbarInfoView.classList.add('hidden');
+            studioForm.classList.remove('hidden');
+            draftCoverDataUrl = '';
+            coverFileInput.value = '';
+            galleryFileInput.value = '';
+            galleryUrlInput.value = '';
+
+            if (project) {
+                studioHeading.textContent = 'Edit Project';
+                editIdInput.value = String(project.id);
+                inputTitle.value = project.title || '';
+                populateCategorySelect(project.category || 'Photography');
+                inputYear.value = project.year || '2026';
+                inputClient.value = project.client || '';
+                inputRole.value = project.role || '';
+                inputDescription.value = project.description || '';
+                draftGalleryImages = Array.isArray(project.gallery) ? [...project.gallery] : [];
+
+                if (project.coverImage && project.coverImage.startsWith('data:')) {
+                    draftCoverDataUrl = project.coverImage;
+                    coverUrlInput.value = '';
+                } else {
+                    coverUrlInput.value = project.coverImage || '';
+                }
+                setCoverPreview(project.coverImage || '');
+            } else {
+                studioHeading.textContent = 'New Project';
+                editIdInput.value = '';
+                inputTitle.value = '';
+                populateCategorySelect('Architecture');
+                inputYear.value = String(new Date().getFullYear());
+                inputClient.value = '';
+                inputRole.value = '';
+                inputDescription.value = '';
+                coverUrlInput.value = '';
+                setCoverPreview('');
+                draftGalleryImages = [];
+            }
+
+            renderStudioGalleryPreview();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderStudioList() {
+            studioListEl.innerHTML = '';
+            if (!projects.length) {
+                studioListEl.innerHTML = '<p class="text-center text-xs text-neutral-400 py-10">No projects in archive.</p>';
+                return;
+            }
+
+            projects.forEach(item => {
+                const count = getAllProjectImages(item).length;
+                const fallbackSrc = getFallbackImage(item);
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3.5 p-3 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02]';
+                row.innerHTML = `
+                    <img src="${item.coverImage || fallbackSrc}" alt="${item.title}" onerror="this.onerror=null; this.src='${fallbackSrc}';" class="w-14 h-14 rounded-lg object-cover shrink-0 bg-black/10" />
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium truncate">${item.title}</p>
+                        <p class="font-mono text-[11px] text-neutral-500 dark:text-neutral-400 truncate">${item.category} · ${item.year} · ${count} img</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-edit class="px-2.5 py-1.5 rounded-lg border border-black/15 dark:border-white/15 text-xs font-medium hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 transition-colors">Edit</button>
+                        <button type="button" data-delete class="px-2.5 py-1.5 rounded-lg border border-red-500/35 text-red-600 dark:text-red-400 text-xs font-medium hover:bg-red-500 hover:text-white transition-colors">Delete</button>
+                    </div>
+                `;
+
+                row.querySelector('[data-edit]').addEventListener('click', () => openStudioFormView(item));
+                row.querySelector('[data-delete]').addEventListener('click', () => {
+                    projects = projects.filter(p => p.id !== item.id);
+                    persistProjects(projects);
+                    filteredProjects = getFilteredProjects();
+                    renderStudioList();
+                    refreshActiveView();
+                    showToast('Project deleted');
+                });
+
+                studioListEl.appendChild(row);
+            });
+        }
+
+        addCategoryBtn.addEventListener('click', () => {
+            const rawCat = newCategoryInput.value.trim();
+            if (!rawCat) return;
+            const exists = categories.some(c => c.toLowerCase() === rawCat.toLowerCase());
+            if (!exists) {
+                categories.push(rawCat);
+                saveCategories();
+                renderCategoryPills();
+                populateCategorySelect(rawCat);
+                showToast(`Added category "${rawCat}"`);
+            } else {
+                showToast('Category already exists');
+            }
+            newCategoryInput.value = '';
+        });
+
+        newCategoryInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addCategoryBtn.click();
+            }
+        });
+
+        studioTabProjects.addEventListener('click', openStudioListView);
+        studioTabTaskbarInfo.addEventListener('click', openStudioTaskbarInfoView);
+
+        cfgAddCatBtn.addEventListener('click', () => {
+            const label = cfgNewCatInput.value.trim();
+            if (!label) return;
+            const exists = categories.some(c => c.toLowerCase() === label.toLowerCase());
+            if (exists) {
+                showToast('Category already exists');
+                return;
+            }
+            categories.push(label);
+            saveCategories();
+            cfgNewCatInput.value = '';
+            renderCategoryPills();
+            renderTaskbarCategoryEditor();
+            showToast(`Added "${label}" pill`);
+        });
+
+        cfgNewCatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                cfgAddCatBtn.click();
+            }
+        });
+
+        cfgSyncCategoriesBtn.addEventListener('click', () => {
+            const nextList = ['All'];
+            categories.forEach(c => {
+                if (c.toLowerCase() !== 'all' && !nextList.some(x => x.toLowerCase() === c.toLowerCase())) {
+                    nextList.push(c);
+                }
+            });
+            projects.forEach(p => {
+                const cat = String(p.category || '').trim();
+                if (cat && !nextList.some(x => x.toLowerCase() === cat.toLowerCase())) {
+                    nextList.push(cat);
+                }
+            });
+            categories = nextList;
+            saveCategories();
+            renderCategoryPills();
+            renderTaskbarCategoryEditor();
+            showToast('Synced categories with projects');
+        });
+
+        cfgSaveBtn.addEventListener('click', () => {
+            siteInfo = {
+                brandTitle: cfgBrandTitle.value.trim() || 'KINETIC',
+                brandMark: cfgBrandMark.value.trim(),
+                aboutButtonLabel: cfgAboutBtnLabel.value.trim() || 'About',
+                contactButtonLabel: cfgContactBtnLabel.value.trim() || 'Contact',
+                aboutKicker: cfgAboutKicker.value.trim() || 'About',
+                aboutHeading: cfgAboutHeading.value.trim() || DEFAULT_SITE_INFO.aboutHeading,
+                aboutBio1: cfgAboutBio1.value.trim() || DEFAULT_SITE_INFO.aboutBio1,
+                aboutBio2: cfgAboutBio2.value.trim() || DEFAULT_SITE_INFO.aboutBio2,
+                aboutFooterLeft: cfgAboutFooterLeft.value.trim() || DEFAULT_SITE_INFO.aboutFooterLeft,
+                aboutFooterRight: cfgAboutFooterRight.value.trim() || DEFAULT_SITE_INFO.aboutFooterRight,
+                contactKicker: cfgContactKicker.value.trim() || 'Inquiries',
+                contactHeading: cfgContactHeading.value.trim() || DEFAULT_SITE_INFO.contactHeading,
+                contactIntro: cfgContactIntro.value.trim() || DEFAULT_SITE_INFO.contactIntro,
+                contactEmail: cfgContactEmail.value.trim() || DEFAULT_SITE_INFO.contactEmail,
+                contactLocation: cfgContactLocation.value.trim() || DEFAULT_SITE_INFO.contactLocation,
+                contactSocial: cfgContactSocial.value.trim() || DEFAULT_SITE_INFO.contactSocial
+            };
+
+            saveSiteInfo(siteInfo);
+            saveCategories();
+            applySiteInfoToUI();
+            renderCategoryPills();
+            showToast('Saved Taskbar & Info settings');
+        });
+
+        cfgResetDefaultsBtn.addEventListener('click', () => {
+            siteInfo = { ...DEFAULT_SITE_INFO };
+            categories = [...DEFAULT_CATEGORIES];
+            hiddenCategories.clear();
+            activeCategory = 'All';
+            filteredProjects = getFilteredProjects();
+            saveSiteInfo(siteInfo);
+            saveCategories();
+            applySiteInfoToUI();
+            renderCategoryPills();
+            populateTaskbarInfoForm();
+            refreshActiveView();
+            showToast('Reset Taskbar & Info to defaults');
+        });
+
+        coverDropzone.addEventListener('click', () => coverFileInput.click());
+        coverFileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                readImageFile(e.target.files[0], (dataUrl) => {
+                    draftCoverDataUrl = dataUrl;
+                    coverUrlInput.value = '';
+                    setCoverPreview(dataUrl);
+                });
+            }
+        });
+        coverDropzone.addEventListener('dragover', (e) => { e.preventDefault(); coverDropzone.classList.add('border-neutral-900', 'dark:border-white'); });
+        coverDropzone.addEventListener('dragleave', () => { coverDropzone.classList.remove('border-neutral-900', 'dark:border-white'); });
+        coverDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            coverDropzone.classList.remove('border-neutral-900', 'dark:border-white');
+            if (e.dataTransfer.files[0]) {
+                readImageFile(e.dataTransfer.files[0], (dataUrl) => {
+                    draftCoverDataUrl = dataUrl;
+                    coverUrlInput.value = '';
+                    setCoverPreview(dataUrl);
+                });
+            }
+        });
+        coverUrlInput.addEventListener('input', () => {
+            const val = coverUrlInput.value.trim();
+            if (val) {
+                draftCoverDataUrl = '';
+                setCoverPreview(val);
+            }
+        });
+
+        galleryDropzone.addEventListener('click', () => galleryFileInput.click());
+        galleryFileInput.addEventListener('change', (e) => {
+            Array.from(e.target.files).forEach(file => {
+                readImageFile(file, (dataUrl) => {
+                    draftGalleryImages.push(dataUrl);
+                    renderStudioGalleryPreview();
+                });
+            });
+            galleryFileInput.value = '';
+        });
+        galleryDropzone.addEventListener('dragover', (e) => { e.preventDefault(); galleryDropzone.classList.add('border-neutral-900', 'dark:border-white'); });
+        galleryDropzone.addEventListener('dragleave', () => { galleryDropzone.classList.remove('border-neutral-900', 'dark:border-white'); });
+        galleryDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            galleryDropzone.classList.remove('border-neutral-900', 'dark:border-white');
+            Array.from(e.dataTransfer.files).forEach(file => {
+                readImageFile(file, (dataUrl) => {
+                    draftGalleryImages.push(dataUrl);
+                    renderStudioGalleryPreview();
+                });
+            });
+        });
+
+        galleryAddUrlBtn.addEventListener('click', () => {
+            const url = galleryUrlInput.value.trim();
+            if (!url) return;
+            draftGalleryImages.push(url);
+            galleryUrlInput.value = '';
+            renderStudioGalleryPreview();
+        });
+
+        studioForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const existingId = editIdInput.value;
+            const title = inputTitle.value.trim();
+            const category = inputCategory.value;
+            const year = inputYear.value.trim() || '2026';
+            const client = inputClient.value.trim();
+            const role = inputRole.value.trim();
+            const description = inputDescription.value.trim();
+            const coverImage = draftCoverDataUrl || coverUrlInput.value.trim() || getFallbackImage({ title, category });
+
+            if (existingId) {
+                const idx = projects.findIndex(p => String(p.id) === existingId);
+                if (idx !== -1) {
+                    projects[idx] = normalizeProject({
+                        ...projects[idx],
+                        title,
+                        category,
+                        year,
+                        client,
+                        role,
+                        description,
+                        coverImage,
+                        gallery: [...draftGalleryImages]
+                    }, idx);
+                }
+                showToast('Project updated');
+            } else {
+                const created = normalizeProject({
+                    id: Date.now(),
+                    title,
+                    category,
+                    year,
+                    client,
+                    role,
+                    aspect: 'aspect-[4/5]',
+                    coverImage,
+                    gallery: [...draftGalleryImages],
+                    description
+                }, 0);
+                projects.unshift(created);
+                showToast('Project added');
+            }
+
+            persistProjects(projects);
+            filteredProjects = getFilteredProjects();
+            renderStudioList();
+            refreshActiveView();
+            openStudioListView();
+        });
+
+        document.getElementById('studio-export-btn').addEventListener('click', () => {
+            const payload = {
+                categories,
+                projects
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'kinetic-portfolio.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported JSON');
+        });
+
+        studioImportBtn.addEventListener('click', () => studioImportFile.click());
+        studioImportFile.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const importedProjects = Array.isArray(parsed)
+                        ? parsed
+                        : (parsed && Array.isArray(parsed.projects) ? parsed.projects : null);
+
+                    if (!importedProjects || !importedProjects.length) {
+                        showToast('JSON must contain a projects array');
+                        return;
+                    }
+
+                    projects = importedProjects.map(normalizeProject);
+                    if (parsed && Array.isArray(parsed.categories) && parsed.categories.length) {
+                        categories = parsed.categories.map(c => String(c).trim()).filter(Boolean);
+                        if (!categories.some(c => c.toLowerCase() === 'all')) {
+                            categories.unshift('All');
+                        }
+                        saveCategories();
+                    }
+
+                    persistProjects(projects);
+                    activeCategory = 'All';
+                    filteredProjects = getFilteredProjects();
+                    renderCategoryPills();
+                    renderStudioList();
+                    refreshActiveView();
+                    showToast(`Imported ${projects.length} projects`);
+                } catch (err) {
+                    console.warn('JSON import error:', err);
+                    showToast('Invalid JSON file');
+                }
+            };
+            reader.readAsText(file);
+            studioImportFile.value = '';
+        });
+
+        document.getElementById('studio-reset-btn').addEventListener('click', () => {
+            projects = DEFAULT_PROJECTS.map(normalizeProject);
+            categories = [...DEFAULT_CATEGORIES];
+            persistProjects(projects);
+            saveCategories();
+            activeCategory = 'All';
+            filteredProjects = getFilteredProjects();
+            renderCategoryPills();
+            renderStudioList();
+            refreshActiveView();
+            showToast('Reset to 20 default projects');
+        });
+
+        document.getElementById('btn-studio').addEventListener('click', () => {
+            openStudioListView();
+            studioDrawer.classList.remove('hidden');
+            studioDrawer.classList.add('flex');
+            requestAnimationFrame(() => {
+                studioDrawer.classList.remove('opacity-0');
+                studioPanel.classList.remove('translate-x-full');
+            });
+        });
+
+        function closeStudioDrawer() {
+            studioDrawer.classList.add('opacity-0');
+            studioPanel.classList.add('translate-x-full');
+            setTimeout(() => {
+                studioDrawer.classList.add('hidden');
+                studioDrawer.classList.remove('flex');
+            }, 220);
+        }
+
+        document.getElementById('studio-close').addEventListener('click', closeStudioDrawer);
+        studioDrawer.addEventListener('click', (e) => { if (e.target === studioDrawer) closeStudioDrawer(); });
+        document.getElementById('studio-new-btn').addEventListener('click', () => openStudioFormView(null));
+        document.getElementById('studio-cancel-btn').addEventListener('click', openStudioListView);
+
+        // ============================================================
+        // 9. INITIALIZATION
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            applySiteInfoToUI();
+            filteredProjects = getFilteredProjects();
+            renderCategoryPills();
+            setExplorationMode('canvas');
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
