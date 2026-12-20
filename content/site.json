@@ -1,0 +1,110 @@
+{
+  "source": "DG PRTFLO-20261220T174319Z-1-001/DG PRTFLO",
+  "site": {
+    "mark": "◈",
+    "brand": "P.PANDA",
+    "discipline": "2024-2026 COMPILED WORKS",
+    "categories": ["✦", "Architecture", "Interior", "Conservation & Documentation"],
+    "glassBlur": 6,
+    "glassOpacity": 0.7,
+    "motionBlur": 2,
+    "cursorOpacity": 0.42,
+    "aboutHeading": "Spatial systems & architectural minimalism.",
+    "aboutBio": "An independent portfolio and research archive exploring and experimenting different design interventions precision, monochromatic light studies, experiential pavilions, and conservation, documentation.",
+    "email": "pratyasitp@gmail.com",
+    "location": "BBSR",
+    "copyright": "© 2026"
+  },
+  "projects": [
+    {
+      "slug": "5-tatwa", "folder": "ARCHITECTURE/5 TATWA", "title": "5 TATWA", "category": "Architecture", "year": "2026", "location": "BBSR",
+      "description": "A contemporary residence that explores the relationship between modern architectural expression, natural materials, and integrated greenery. The design is defined by clean geometric volumes, layered balconies, and expansive terraces that create a dynamic yet balanced façade. Warm wooden elements, textured terracotta screens, and neutral-toned surfaces introduce material richness, while cascading planters and rooftop vegetation soften the building's strong geometry. The interplay of solid forms, recessed openings, and landscaped outdoor spaces creates a home that balances privacy, openness, and a connection to nature.",
+      "first": ["chfjgh.jpeg", "WhatsApp Image 2026-12-19 at 11.48.31 PMvgjg.jpeg", "xfggyj.jpeg", "xdghgfg.jpeg", "WhatsApp Image 2026-12-19 at 11.48.31 PMdhf.jpeg", "WhatsApp Image 2026-12-19 at 11.48.29 PM.jpeg", "WhatsApp Image 2026-12-19 at 11.48.32 PMsfa.jpeg", "site pl tatwa.pdf", "gf plan tatwa.pdf", "5 TATWA 2ND FLOOR.pdf", "5 TATWA TERRACE.pdf"]
+    },
+    {
+      "slug": "bodhi-museum", "folder": "ARCHITECTURE/MUSEUM", "title": "Bodhi Museum", "category": "Architecture", "year": "2026", "location": "Ratnagiri, Odisha",
+      "description": "The museum is envisioned as a symbolic pilgrimage that recreates the experience of moving through an ancient Buddhist settlement. The design begins with a modest and enclosed entrance representing the ordinary world. As visitors proceed, spaces become more open, serene, and illuminated, symbolizing the path toward enlightenment. The spatial sequence is inspired by the organization of ancient monasteries: courtyards, prayer halls, cells, and stupas.",
+      "first": ["Enscape_2026-05-20-04-46-00.png", "WhatsApp Image 2026-12-20 at 8.58.07 PM.jpeg", "Enscape_2026-05-20-04-44-05.png", "Enscape_2026-05-20-04-45-52.png", "Enscape_2026-05-20-04-48-07.png", "Enscape_2026-05-20-04-47-49.png", "Enscape_2026-05-20-04-45-34.png", "Enscape_2026-05-20-04-46-12.png", "Enscape_2026-05-20-04-46-55.png", "RTH.jpeg", "RG.jpeg", "WhatsApp Image 2026-12-20 at 8.58.06 PMETY.jpeg", "TUYK.jpeg", "RTFHY.jpeg"]
+    },
+    {
+      "slug": "vip-12", "folder": "INTERIOR/VIP-12", "title": "VIP-12", "category": "Interior", "year": "", "location": "",
+      "description": "Complete home interior covering living, dining, kitchen, bedrooms, study and puja unit, in warm timber, textured plaster and concealed lighting. The dining hall is shown by day and at dusk.",
+      "first": ["Hall.png", "Hall-Day.png", "Hall 2.png", "Hall-Day 2.png", "Hall 3.png", "Living.png", "Lounge.png", "Lounge 2.png", "kitchen 2.png", "Master Bedroom.png", "Master Bedroom 2.png", "Guest Bedroom 2.png", "Guest Bedroom.png", "GB Bathroom 2.png", "Study  Room Day View.png", "Puja Unit.png", "Lobby.png", "Lobby 2.png"]
+    },
+    {
+      "slug": "gajapati-palace", "folder": "CONSERVATION & DOCUMENTATION/GAJAPATI PALACE", "title": "Gajapati Palace", "category": "Conservation & Documentation", "year": "", "location": "",
+      "description": "Photographic documentation of the palace and its present condition: brick arcades, tower, verandahs, stained glass, and the painted hall with its pressed ceiling.",
+      "first": ["Copy of IMG_7693.JPG", "Copy of IMG_7720.JPG", "Copy of IMG_7737.JPG", "Copy of IMG_7689.JPG", "Copy of IMG_7663.JPG", "Copy of IMG_7597.JPG", "Copy of IMG_7609.JPG", "Copy of IMG_7610.jpg", "Copy of IMG_7615.JPG", "Copy of IMG_7617.JPG", "Copy of IMG_7614.MOV", "Copy of IMG_7613.MOV"]
+    },
+    {
+      "slug": "nisarga-bhavan", "folder": "ARCHITECTURE/NISARGA BHAVAN", "title": "Nisarga Bhavan", "category": "Architecture", "year": "", "location": "Dhenkanal, Odisha",
+      "description": "Nisarga Bhavan is conceived as an eco-friendly, nature-inspired resort where architecture and landscape merge into a single living environment. The design embraces the philosophy of building with nature rather than over it, using organic forms, local materials, and passive climatic strategies to create spaces that feel naturally grown from the earth. Guest cottages are tucked among existing trees, connected by soft, winding pathways that mimic forest trails, while open pavilions capture natural light, breezes, and views.",
+      "first": ["Image(14).png", "Image(10).png", "Scene 3(2).png", "re block1.png", "Scene 1(2).png", "Image(1).png", "Scene 3(3).png", "Scene 4.png", "Image(8).png", "Image(3).png", "RESORT.pdf"]
+    },
+    {
+      "slug": "das-house", "folder": "ARCHITECTURE/DAS HOUSE", "title": "Das House", "category": "Architecture", "year": "", "location": "",
+      "description": "Residence composed around a deep terracotta-coloured recess, with angled window hoods, brick-clad volumes and planted balconies.",
+      "first": ["WhatsApp Image 2026-12-20 at 8.45.32 PM.jpeg"]
+    },
+    {
+      "slug": "office", "folder": "INTERIOR/OFC SELF", "title": "Office", "category": "Interior", "year": "2026", "location": "",
+      "description": "Workplace interior with an open studio floor, conference room, cabin and lounge, tied together by oxidised metal wall panels, timber and luminous ceilings.",
+      "first": ["Enscape_2026-12-10-23-54-05_Enscape scene 4.png", "Enscape_2026-12-10-23-54-05_Enscape scene 8.png", "Enscape_2026-12-10-23-54-05_Enscape scene 7.png", "Enscape_2026-12-10-23-54-05_Enscape scene 2.png"]
+    },
+    {
+      "slug": "ravenshaw-university", "folder": "CONSERVATION & DOCUMENTATION/LIK RAVENSHAW", "title": "Ravenshaw University", "category": "Conservation & Documentation", "year": "2024-25", "location": "Cuttack, Odisha",
+      "description": "Measured documentation of the Ravenshaw University campus for the NASA Louis I Kahn Trophy 2024-25: history, plans, elevations, sections, the Kanika Library, architectural elements, structure and field notes.",
+      "first": ["0.jpg"]
+    },
+    {
+      "slug": "bp-singh-residence", "folder": "ARCHITECTURE/B.P SINGH", "title": "B.P. Singh Residence", "category": "Architecture", "year": "2026", "location": "",
+      "description": "Corner-plot residence with terraced upper levels, a planted pergola and a vertical clad tower, shown across two design iterations.",
+      "first": ["Enscape_2026-03-09-12-50-21_Enscape scene 14.png", "Enscape_2026-03-09-10-47-08_Enscape scene 4.png", "Enscape_2026-03-09-10-38-40_Enscape scene 2.png"]
+    },
+    {
+      "slug": "balakati", "folder": "CONSERVATION & DOCUMENTATION/BALAKATI", "title": "Balakati", "category": "Conservation & Documentation", "year": "2024", "location": "Balakati, Odisha",
+      "description": "Photographic study of the metalworkers of Balakati at the forge.",
+      "first": ["IMG_20240113_101845.jpg"]
+    },
+    {
+      "slug": "aranya-solace", "folder": "ARCHITECTURE/HOSPITAL", "title": "Aranya Solace", "category": "Architecture", "year": "", "location": "", "maxEdge": 3600,
+      "description": "The design envisions a healing environment where architecture and nature coexist, transforming the conventional hospital experience into a warm, welcoming and comforting space. Natural light, cross-ventilation, landscaped courtyards, open-to-sky spaces and therapeutic gardens become integral elements of the design. Warm materials, earthy textures, greenery and human-scaled spaces create a familiar, homely atmosphere that reduces stress and promotes emotional well-being.",
+      "first": ["Warm Cardboard Architectural Maquette.png", "Detailed Cardboard Architectural Model.png", "Isometric Architectural Site Model (1).png", "ad5 CONCEPT SHEET MAIN.jpg", "ad5 gf sheet MAIN.jpg", "AD5 1F.jpg", "AD5 SEC,2F SHEET 5.jpg"]
+    },
+    {
+      "slug": "naik-house", "folder": "INTERIOR/NAIK HOUSE", "title": "Naik House", "category": "Interior", "year": "2026", "location": "",
+      "description": "Home interior with a sage-panelled living room and bar, bedrooms built around an arched timber headboard and a rose upholstered one, and marble bathrooms.",
+      "first": ["Enscape_2026-12-20-21-52-26_Scene 6.png", "Enscape_2026-12-20-21-20-31.png", "Enscape_2026-12-20-21-20-03.png", "Enscape_2026-12-20-21-21-11ASDF.png", "Enscape_2026-12-20-21-52-26_Scene 2.png"]
+    },
+    {
+      "slug": "house-of-openings", "folder": "ARCHITECTURE/HOUSE OF OPENINGS", "title": "House of Openings", "category": "Architecture", "year": "2024", "location": "BBSR",
+      "description": "Residence of pitched and curved volumes arranged around a court and pool, developed through hand-drawn plans, sections and elevations and a massing model.",
+      "first": ["Screenshot 2026-12-20 040849.png", "Screenshot 2026-12-20 040926.png", "Screenshot 2026-12-20 040955.png"]
+    },
+    {
+      "slug": "raghurajpur", "folder": "CONSERVATION & DOCUMENTATION/RAGHURAJPUR", "title": "Raghurajpur", "category": "Conservation & Documentation", "year": "2026", "location": "Raghurajpur, Odisha",
+      "description": "Documentation of the craft village of Raghurajpur: its artists at work, painted verandahs, and the long unit plan where domestic and work spaces share one house.",
+      "first": ["1000486386.jpg", "1000486385.jpg"]
+    },
+    {
+      "slug": "ugratara-resort", "folder": "ARCHITECTURE/RESORT 1", "title": "Ugratara Resort", "category": "Architecture", "year": "", "location": "", "trimPdf": true,
+      "description": "Hotel and resort in terracotta and white, with tall arched facades, jaali screens, a gateway arch and a landscaped pool court.",
+      "first": ["UGRATARA_RESORT.pdf#4", "UGRATARA_RESORT.pdf", "UGRATARA RENDER 2.jpg"]
+    },
+    {
+      "slug": "bedroom-c", "folder": "INTERIOR/BEDROOM C", "title": "Bedroom C", "category": "Interior", "year": "2026", "location": "",
+      "description": "Bedroom and workspace redesign, from existing and proposed layouts through wall elevations to final views.",
+      "first": ["ChatGPT Image Sep 1, 2026, 04_39_55 PM.png", "ChatGPT Image Sep 1, 2026, 04_35_41 PM.png", "ChatGPT Image Sep 1, 2026, 04_35_45 PM.png", "ChatGPT Image Sep 1, 2026, 04_41_31 PM.png", "INTERIOR DESIGN.png", "INTERIOR DESIGN SHEET 2.png"]
+    },
+    {
+      "slug": "60x90-apartment", "folder": "ARCHITECTURE/60X90 APT", "title": "60×90 Apartment", "category": "Architecture", "year": "2026", "location": "",
+      "description": "Four-storey apartment block on a 60 × 90 plot, raised over stilt parking, in brick and grey render.",
+      "first": ["Enscape_2026-12-20-19-44-58.png", "Screenshot 2026-12-20 asas.png"]
+    },
+    {
+      "slug": "podcast-studio", "folder": "INTERIOR/PODCAST STUDIO", "title": "Podcast Studio", "category": "Interior", "year": "", "location": "",
+      "description": "Linear studio fit-out with two recording sets, an edit desk and reception, explored in two material and furniture schemes.",
+      "first": ["Studio Plan Render  1.jpg", "Studio Plan Render  2.jpg.jpeg"]
+    }
+  ]
+}

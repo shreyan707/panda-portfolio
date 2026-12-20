@@ -1,0 +1,102 @@
+// Raw project folders -> docs/media (WebP / WebM) + docs/js/data.js
+// Output files are named by content hash, so reruns only convert what changed.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import sharp from 'sharp';
+import * as mupdf from 'mupdf';
+
+const RECIPE = 'v1'; // bump to force a full re-encode
+const { source, site, projects } = JSON.parse(fs.readFileSync('content/site.json', 'utf8'));
+const OUT = 'docs/media';
+const keep = new Set();
+const isPdf = f => /\.pdf$/i.test(f), isVideo = f => /\.(mov|mp4|m4v|webm)$/i.test(f);
+const isImage = f => /\.(png|jpe?g|webp|tiff?)$/i.test(f);
+
+function ffmpeg(args) {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', ...args], { stdio: 'inherit' });
+  if (r.error || r.status !== 0) throw new Error('ffmpeg failed: ' + (r.error?.message || r.status));
+}
+
+// sharp drops EXIF (including GPS) and converts to sRGB by default.
+async function writeImage(input, base, edge) {
+  const full = `${base}.webp`, thumb = `${base}-sm.webp`;
+  keep.add(full).add(thumb);
+  if (!fs.existsSync(full) || !fs.existsSync(thumb)) {
+    const src = typeof input === 'function' ? await input() : input;
+    const open = () => sharp(src, { limitInputPixels: false }).rotate();
+    await open().resize(edge, edge, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82, effort: 5 }).toFile(full);
+    await open().resize(640, 800, { fit: 'outside', withoutEnlargement: true }).webp({ quality: 76, effort: 5 }).toFile(thumb);
+  }
+  return { src: full.replace('docs/', ''), thumb: thumb.replace('docs/', '') };
+}
+
+async function renderPdfPage(doc, n, edge, trim) {
+  const page = doc.loadPage(n), [x0, y0, x1, y1] = page.getBounds();
+  const s = (edge * 1.1) / Math.max(x1 - x0, y1 - y0);
+  const png = Buffer.from(page.toPixmap(mupdf.Matrix.scale(s, s), mupdf.ColorSpace.DeviceRGB, false).asPNG());
+  return trim ? sharp(png).trim({ background: '#fff', threshold: 12 }).png().toBuffer() : png;
+}
+
+async function convert(project, file) {
+  const buf = fs.readFileSync(path.join(source, project.folder, file));
+  const edge = project.maxEdge || 2400;
+  const id = crypto.createHash('sha1').update(RECIPE + edge + !!project.trimPdf).update(buf).digest('hex').slice(0, 10);
+  const base = `${OUT}/${project.slug}/${id}`;
+
+  if (isVideo(file)) {
+    const src = path.join(source, project.folder, file), webm = `${base}.webm`;
+    keep.add(webm);
+    if (!fs.existsSync(webm)) {
+      // Audio is dropped: these are silent survey clips.
+      ffmpeg(['-i', src, '-map', '0:v:0', '-an', '-map_metadata', '-1', '-vf', "scale='if(gt(iw,ih),1280,-2)':'if(gt(iw,ih),-2,1280)',fps=30",
+        '-c:v', 'libvpx-vp9', '-crf', '38', '-b:v', '1800k', '-row-mt', '1', '-cpu-used', '3', '-pix_fmt', 'yuv420p', `${base}.tmp.webm`]);
+      fs.renameSync(`${base}.tmp.webm`, webm);
+    }
+    const poster = () => {
+      const p = `${base}.poster.png`;
+      ffmpeg(['-ss', '1', '-i', src, '-frames:v', '1', p]);
+      const b = fs.readFileSync(p); fs.rmSync(p); return b;
+    };
+    const img = await writeImage(poster, base, 1280);
+    return [{ video: webm.replace('docs/', ''), ...img }];
+  }
+  if (isPdf(file)) {
+    const doc = mupdf.Document.openDocument(buf, 'application/pdf'), out = [];
+    for (let i = 0; i < doc.countPages(); i++)
+      out.push({ page: i + 1, ...await writeImage(() => renderPdfPage(doc, i, edge, project.trimPdf), `${base}-p${i + 1}`, edge) });
+    return out;
+  }
+  return [await writeImage(buf, base, edge)];
+}
+
+const result = [];
+for (const p of projects) {
+  fs.mkdirSync(`${OUT}/${p.slug}`, { recursive: true });
+  const files = fs.readdirSync(path.join(source, p.folder)).filter(f => isPdf(f) || isVideo(f) || isImage(f));
+  const first = p.first || [];
+  for (const f of first) if (!files.includes(f.replace(/#\d+$/, ''))) throw new Error(`${p.slug}: "${f}" not found in ${p.folder}`);
+
+  const media = {};
+  for (const f of files) media[f] = await convert(p, f);
+
+  // "first" sets the order ("file.pdf#4" = one page); everything else follows alphabetically.
+  const items = new Set();
+  for (const f of [...first, ...files]) {
+    const [, name, page] = f.match(/^(.*?)(?:#(\d+))?$/);
+    media[name].filter(m => !page || m.page === Number(page)).forEach(m => items.add(m));
+  }
+  const { slug, title, category, year, location, client, role, description } = p;
+  result.push({ slug, title, category, year, location, client, role, description, media: [...items].map(({ page, ...m }) => m) });
+  console.log(slug.padEnd(24), items.size, 'items');
+}
+
+for (const dir of fs.readdirSync(OUT)) for (const f of fs.readdirSync(`${OUT}/${dir}`))
+  if (!keep.has(`${OUT}/${dir}/${f}`)) fs.rmSync(`${OUT}/${dir}/${f}`);
+for (const dir of fs.readdirSync(OUT)) if (!fs.readdirSync(`${OUT}/${dir}`).length) fs.rmdirSync(`${OUT}/${dir}`);
+
+fs.mkdirSync('docs/js', { recursive: true });
+fs.writeFileSync('docs/js/data.js', `// Generated by "npm run media" from content/site.json. Do not edit.\nwindow.PORTFOLIO = ${JSON.stringify({ site, projects: result }, null, 1)};\n`);
+const bytes = [...keep].reduce((n, f) => n + fs.statSync(f).size, 0);
+console.log(`\n${keep.size} files, ${(bytes / 1e6).toFixed(1)} MB`);

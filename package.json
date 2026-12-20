@@ -1,0 +1,16 @@
+{
+  "name": "panda-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "media": "node scripts/build-media.js",
+    "css": "tailwindcss -i src/tailwind.css -o docs/css/tailwind.css --minify",
+    "build": "npm run media && npm run css",
+    "dev": "npx --yes serve docs"
+  },
+  "devDependencies": {
+    "mupdf": "^1.28.6",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.4.19"
+  }
+}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>P.PANDA · ◈</title>
+<meta name="description" content="Architecture, interior and conservation work by P. Panda, 2024-2026.">
+<meta property="og:title" content="P.PANDA: Compiled Works 2024-2026">
+<meta property="og:description" content="Architecture, interior and conservation work by P. Panda.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4ed8'/%3E%3Cpath d='M16 5 27 16 16 27 5 16Z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M16 11 21 16 16 21 11 16Z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tailwind.css">
+<link rel="stylesheet" href="css/style.css">
+<script>try { if (localStorage.getItem('pp_theme_v1') === 'light') document.documentElement.classList.remove('dark'); } catch (_) {}</script>
+</head>
+<body class="bg-paper dark:bg-obsidian text-neutral-950 dark:text-neutral-100 transition-colors duration-300" style="padding-top:env(safe-area-inset-top,0px)">
+
+<div id="opening-curtain" class="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950 text-white" aria-hidden="true">
+  <div class="curtain-mark text-center">
+    <p id="curtain-brand" class="font-display text-3xl sm:text-5xl tracking-[0.2em]"></p>
+    <p id="curtain-subtitle" class="mt-4 font-mono text-[10px] uppercase tracking-[0.24em] text-white/70"></p>
+  </div>
+</div>
+
+<div id="bubble-cursor" aria-hidden="true"><div id="bubble-cursor-core"></div></div>
+
+<header id="top-taskbar" class="fixed top-3 sm:top-4 inset-x-0 z-40 px-3 sm:px-5 pointer-events-none" style="margin-top:env(safe-area-inset-top,0px)">
+  <div class="frosted-chrome pointer-events-auto max-w-[1600px] mx-auto px-3.5 sm:px-4 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+    <button id="brand-home-btn" type="button" aria-label="Home" title="Home" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none group">
+      <span id="nav-brand-mark" class="w-5 h-5 border border-white/60 bg-black/25 text-white flex items-center justify-center font-mono text-[9px] font-medium">◈</span>
+      <span id="nav-brand-title" class="font-display text-sm font-medium tracking-[0.2em] uppercase text-white empty:hidden">P.PANDA</span>
+      <span id="nav-discipline" class="hidden xl:inline font-mono text-[10px] tracking-[0.14em] uppercase text-white/85 pl-2 border-l border-white/30 empty:hidden">2024-2026 COMPILED WORKS</span>
+    </button>
+    <div class="flex items-center border border-white/40 shrink-0" role="group" aria-label="View mode">
+      <button id="view-canvas-btn" type="button" aria-label="Canvas view" title="Canvas" class="px-3 py-1 font-mono text-[11px] bg-white text-[#FF6347] transition-colors">❖</button>
+      <button id="view-index-btn" type="button" aria-label="Index view" title="Index" class="px-3 py-1 font-mono text-[11px] text-white/90 hover:text-white transition-colors">▤</button>
+    </div>
+    <nav id="category-pills" aria-label="Category filters" class="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5"></nav>
+    <div class="order-2 lg:order-3 flex items-center gap-1 shrink-0 font-mono text-[11px] tracking-[0.12em]">
+      <button id="nav-sound-btn" type="button" aria-label="Toggle sound" title="Sound" class="px-2.5 py-1 border border-transparent hover:border-white/40 text-white transition-colors">♪</button>
+      <button id="nav-theme-btn" type="button" aria-label="Toggle color mode" title="Theme" class="px-2.5 py-1 border border-transparent hover:border-white/40 text-white transition-colors"><span class="hidden dark:inline">☀</span><span class="dark:hidden">☾</span></button>
+      <button id="nav-about-btn" type="button" aria-label="About" title="About" class="px-2.5 py-1 border border-transparent hover:border-white/40 text-white transition-colors">ⓘ</button>
+      <button id="nav-contact-btn" type="button" aria-label="Contact" title="Contact" class="px-2.5 py-1 border border-transparent hover:border-white/40 text-white transition-colors">✉</button>
+    </div>
+  </div>
+</header>
+
+<section id="canvas-view" class="fixed inset-0 w-screen h-screen overflow-hidden drafting-canvas grab-surface perspective-grid-stage globe-stage" aria-label="Infinite Spatial Canvas">
+  <div class="globe-sphere-shell" aria-hidden="true"></div>
+  <div id="canvas-layer" class="globe-layer absolute inset-0 origin-top-left"></div>
+</section>
+
+<main id="index-view" class="hidden min-h-screen w-full pt-28 sm:pt-24 pb-24 px-4 sm:px-6 max-w-[1600px] mx-auto perspective-grid-stage globe-stage">
+  <div class="globe-sphere-shell" aria-hidden="true"></div>
+  <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/15 dark:border-white/15 pb-4">
+    <div>
+      <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-neutral-500 dark:text-neutral-400 mb-1">01 · ▤</p>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight">Selected Works</h1>
+    </div>
+    <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400"><span id="index-count"></span> · <span id="index-active-cat">✦</span></p>
+  </div>
+  <div id="index-grid" class="perspective-grid-plane grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-start"></div>
+  <div id="index-empty" class="hidden text-center py-24 border border-dashed border-black/20 dark:border-white/20">
+    <p class="font-mono text-xs uppercase tracking-[0.2em] mb-4">∅ 0</p>
+    <div class="flex items-center justify-center gap-2">
+      <button id="index-reset-filter" type="button" class="px-4 py-2 bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-mono text-[11px] uppercase tracking-wider">✦</button>
+    </div>
+  </div>
+</main>
+
+<footer id="bottom-strip" class="fixed bottom-3 sm:bottom-4 inset-x-0 z-40 px-3 sm:px-5 pointer-events-none" style="margin-bottom:env(safe-area-inset-bottom,0px)">
+  <div class="frosted-chrome pointer-events-auto max-w-[1600px] mx-auto px-3.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em]">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="w-1.5 h-1.5 bg-white shrink-0"></span>
+      <span id="active-readout" class="truncate text-white"></span>
+    </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <span id="coords-readout" class="hidden md:inline text-white/80"></span>
+      <div class="flex items-center border border-white/35" role="group" aria-label="Canvas zoom controls">
+        <button id="zoom-out-btn" type="button" class="px-2 py-0.5 text-white hover:bg-white/15" title="Zoom out">−</button>
+        <button id="zoom-reset-btn" type="button" class="px-2 py-0.5 text-white border-x border-white/35 hover:bg-white/15" title="Reset zoom">72%</button>
+        <button id="zoom-in-btn" type="button" class="px-2 py-0.5 text-white hover:bg-white/15" title="Zoom in">+</button>
+      </div>
+      <button id="footer-center-btn" type="button" title="Center" aria-label="Center" class="hover:underline text-white">⌖</button>
+      <button id="footer-sound-btn" type="button" title="Sound" aria-label="Sound" class="hidden sm:inline hover:underline text-white">♪</button>
+      <span id="footer-copyright" class="hidden lg:inline text-white/80 border-l border-white/35 pl-3">© 2026</span>
+    </div>
+  </div>
+</footer>
+
+<div id="detail-modal" class="fixed inset-0 z-50 items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md transition-opacity duration-200 opacity-0 hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+  <div id="detail-panel" class="relative w-full max-w-7xl h-[92vh] max-h-[92vh] bg-paper dark:bg-obsidian border border-black/20 dark:border-white/20 overflow-hidden flex flex-col transform transition-transform duration-200 scale-95">
+    <button id="detail-close" type="button" aria-label="Close project" title="Close [ESC]" class="absolute top-3 right-3 z-20 px-3 py-1.5 bg-neutral-950 text-white border border-white/20 font-mono text-[11px] tracking-[0.16em] hover:bg-white hover:text-neutral-950 transition-colors">✕</button>
+    <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+      <div class="lg:w-[70%] bg-neutral-950 p-4 sm:p-6 flex flex-col justify-between min-h-[320px] lg:min-h-0">
+        <div class="relative flex-1 flex items-center justify-center border border-white/10 bg-black/40 overflow-hidden">
+          <img id="detail-main-img" alt="" title="Open full size" class="max-h-[56vh] lg:max-h-[78vh] w-auto max-w-full object-contain">
+          <video id="detail-main-video" class="hidden max-h-[56vh] lg:max-h-[78vh] w-auto max-w-full" controls muted loop playsinline preload="none"></video>
+          <button id="detail-img-prev" type="button" aria-label="Previous image" class="absolute left-3 top-1/2 -translate-y-1/2 px-3 py-2 bg-black/75 border border-white/20 text-white font-mono text-xs hover:bg-white hover:text-black transition-colors">←</button>
+          <button id="detail-img-next" type="button" aria-label="Next image" class="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-2 bg-black/75 border border-white/20 text-white font-mono text-xs hover:bg-white hover:text-black transition-colors">→</button>
+          <span id="detail-img-counter" class="absolute bottom-3 left-3 px-2.5 py-1 bg-black/75 border border-white/15 text-white font-mono text-[10px] tracking-widest"></span>
+        </div>
+      </div>
+      <div class="lg:w-[30%] p-6 sm:p-7 flex flex-col justify-between overflow-y-auto border-t lg:border-t-0 lg:border-l border-black/15 dark:border-white/15 space-y-7">
+        <div>
+          <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400 mb-3">
+            <span id="detail-index"></span><span>/</span><span id="detail-category"></span><span id="detail-year-sep">·</span><span id="detail-year"></span>
+          </div>
+          <h2 id="detail-title" class="text-2xl sm:text-3xl font-normal tracking-tight leading-tight mb-4"></h2>
+          <p id="detail-description" class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 mb-6"></p>
+          <dl class="divide-y divide-black/10 dark:divide-white/10 border-y border-black/10 dark:border-white/10 text-xs">
+            <div class="py-2.5 flex justify-between gap-4"><dt class="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">Client</dt><dd id="detail-client" class="text-right font-medium"></dd></div>
+            <div class="py-2.5 flex justify-between gap-4"><dt class="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">Role</dt><dd id="detail-role" class="text-right font-medium"></dd></div>
+            <div class="py-2.5 flex justify-between gap-4"><dt class="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">Location</dt><dd id="detail-location" class="text-right font-medium"></dd></div>
+          </dl>
+        </div>
+        <div class="pt-4 border-t border-black/15 dark:border-white/15">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">Gallery</span>
+            <span class="flex items-center gap-2"><span id="detail-gallery-count" class="font-mono text-[10px] text-neutral-500 dark:text-neutral-400"></span></span>
+          </div>
+          <div id="detail-thumbs" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+    </div>
+    <div class="px-6 sm:px-8 py-4 border-t border-black/15 dark:border-white/15 bg-paper dark:bg-obsidian flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.14em] shrink-0">
+      <button id="detail-prev-project" type="button" aria-label="Previous project" class="px-3 py-2 border border-black/15 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/10">←</button>
+      <span id="detail-project-counter" class="text-neutral-500 dark:text-neutral-400"></span>
+      <button id="detail-next-project" type="button" aria-label="Next project" class="px-3 py-2 border border-black/15 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/10">→</button>
+    </div>
+  </div>
+</div>
+
+<div id="about-drawer" class="fixed inset-0 z-50 justify-end bg-black/55 backdrop-blur-sm transition-opacity duration-200 opacity-0 hidden" role="dialog" aria-modal="true">
+  <div id="about-panel" class="w-full max-w-md h-full bg-paper dark:bg-obsidian border-l border-black/15 dark:border-white/15 p-7 flex flex-col justify-between transform transition-transform duration-300 translate-x-full">
+    <div>
+      <div class="flex items-center justify-between mb-10 pb-4 border-b border-black/15 dark:border-white/15">
+        <span class="font-mono text-[11px] text-neutral-500">ⓘ</span>
+        <button id="about-close" type="button" aria-label="Close About" class="px-3 py-1 border border-black/15 dark:border-white/15 font-mono text-[11px]">✕</button>
+      </div>
+      <h2 id="about-heading" class="text-3xl font-normal tracking-tight leading-tight mb-5">Spatial systems &amp; architectural minimalism.</h2>
+      <p id="about-bio" class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">An independent portfolio and research archive exploring and experimenting different design interventions precision, monochromatic light studies, experiential pavilions, and conservation, documentation.</p>
+    </div>
+    <p id="about-location" class="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500 pt-6 border-t border-black/15 dark:border-white/15">BBSR</p>
+  </div>
+</div>
+
+<div id="contact-modal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-200 opacity-0 hidden" role="dialog" aria-modal="true">
+  <div id="contact-panel" class="w-full max-w-md bg-paper dark:bg-obsidian border border-black/20 dark:border-white/20 p-7 transform transition-transform duration-200 scale-95">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-black/15 dark:border-white/15">
+      <span class="font-mono text-[11px] text-neutral-500">✉</span>
+      <button id="contact-close" type="button" aria-label="Close Contact" class="px-3 py-1 border border-black/15 dark:border-white/15 font-mono text-[11px]">✕</button>
+    </div>
+    <h2 class="text-2xl font-normal tracking-tight mb-4">✉</h2>
+    <div class="p-3 bg-black/[0.03] dark:bg-white/[0.05] border border-black/15 dark:border-white/15 flex items-center justify-between gap-2">
+      <span id="contact-email" class="font-mono text-xs truncate">pratyasitp@gmail.com</span>
+      <button id="copy-email-btn" type="button" title="Copy email" class="px-3 py-1.5 bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-mono text-[11px] shrink-0">⧉</button>
+    </div>
+    <p id="contact-location" class="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">BBSR</p>
+  </div>
+</div>
+
+<div id="toast" class="fixed bottom-16 right-5 z-[60] px-4 py-2 bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-mono text-[10px] uppercase tracking-[0.16em] border border-white/15 transform transition-all duration-300 pointer-events-none translate-y-12 opacity-0">✓</div>
+
+<noscript><p style="position:fixed;inset:0;z-index:200;background:#000;color:#fff;padding:20vh 2rem;text-align:center">This portfolio needs JavaScript to display.</p></noscript>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
