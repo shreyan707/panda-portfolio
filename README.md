@@ -16,7 +16,7 @@ docs/                    the website (index.html, css, js, media)
    `first` lists what comes first (item 1 is the cover); remaining files follow alphabetically.
    Use `"file.pdf#4"` for a single PDF page. Empty `year`, `location`, `client`, `role` are hidden.
 2. `npm install` (first time only; also needs `ffmpeg` on PATH for videos)
-3. `npm run build`
+3. `npm run update`
 4. Preview with `npm run dev`, or open `docs/index.html`
 5. Commit and push
 
@@ -24,6 +24,6 @@ Link straight to a project with `/#slug`, for example `/#bodhi-museum`.
 
 ## Deploy
 
-**GitHub Pages:** repo Settings > Pages > Deploy from a branch > `main`, folder `/docs`.
-
-**Cloudflare Pages:** connect the repo, framework preset "None", build command empty, output directory `docs`.
+Cloudflare Workers (static assets), configured in `wrangler.jsonc`. The GitHub repo is
+connected in the Cloudflare dashboard, so every push to `main` publishes the site.
+Build command: empty. Deploy command: `npx wrangler deploy`.
