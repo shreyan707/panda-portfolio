@@ -1,7 +1,0 @@
-{
-  "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "panda-portfolio",
-  "compatibility_date": "2026-12-01",
-  // Static files only: no Worker code and no build step.
-  "assets": { "directory": "./docs" }
-}
